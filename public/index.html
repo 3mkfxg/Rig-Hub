@@ -16,7 +16,10 @@
 <a class="skip" href="#main">Skip to content</a>
 <header id="top">
   <div class="bar">
-    <a class="logo" href="/" aria-label="Rig Hub home"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="/icon.svg#mark"/></svg>Rig Hub</a>
+    <a class="logo" href="/" aria-label="Rig Hub home"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="/icon.svg#mark"/></svg>Rig Hub<span id="heart" hidden><svg viewBox="0 0 24 24" aria-hidden="true">
+      <defs><clipPath id="hl"><path d="M0 0H12V7.2L10.6 11 13.2 13.6 11 17 12 21V24H0z"/></clipPath><clipPath id="hr"><path d="M24 0H12V7.2L10.6 11 13.2 13.6 11 17 12 21V24H24z"/></clipPath>
+        <path id="hp" d="M12 21S4.5 16.4 2.4 11.8C.9 8.6 2.7 4.5 6.6 4.2 8.9 4 10.6 5.3 12 7.2 13.4 5.3 15.1 4 17.4 4.2 21.3 4.5 23.1 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></defs>
+      <g class="l"><use href="#hp" clip-path="url(#hl)"/></g><g class="r"><use href="#hp" clip-path="url(#hr)"/></g></svg></span></a>
     <form id="search" role="search" action="/search">
       <label class="sr" for="q">Search all shops</label>
       <input id="q" name="q" type="search" placeholder="Search parts, phones, coffee machines..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">

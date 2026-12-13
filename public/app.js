@@ -97,10 +97,20 @@ function adBlocked(f) {
   if (!f.offsetHeight) return true;
   try { const d = f.contentDocument; return !d || !d.querySelector('script[src^="https://"]') || !!f.contentWindow.adBlocked; } catch { return true; }
 }
+/** The heart beside the name: whole when ads show, broken when a blocker stops them. Remembered, so it shows at once on the next visit. */
+function heart(state) {
+  const h = $('#heart'); if (!h || !state) return;
+  h.hidden = false; h.classList.toggle('broken', state === 'broken');
+  h.title = state === 'broken' ? 'An ad blocker is on. Allow ads to mend the heart.' : 'Thank you for allowing ads!';
+  try { localStorage.setItem('adHeart', state); } catch {}
+}
+try { heart(localStorage.getItem('adHeart')); } catch {}
 document.addEventListener('load', e => {
   const f = e.target; if (!f.matches?.('.ad iframe')) return;
   setTimeout(() => {
-    const slot = f.closest('.ad'); if (!slot?.isConnected || !adBlocked(f)) return;
+    const slot = f.closest('.ad'); if (!slot?.isConnected) return;
+    if (!adBlocked(f)) return heart($('.adnote') ? 'broken' : 'whole');
+    heart('broken');
     if ($('.adnote')) slot.remove(); else slot.outerHTML = AD_NOTE;
   }, 3000);
 }, true);
