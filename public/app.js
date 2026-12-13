@@ -85,8 +85,8 @@ addEventListener('click', e => {
 // ---------------------------------------------------------------- ads
 /** One labelled banner in a limited frame: it may open the advertiser's page after a click, but may not move the visitor away from Rig Hub.
  * The ad script needs browser storage (allow-same-origin). The space is reserved, so nothing jumps. */
-function adSlot(box = false) {
-  const test = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), size = box ? ADS.box : innerWidth < 800 ? ADS.narrow : ADS.wide; if (!test && !(ADS.on && size.page)) return '';
+function adSlot(kind) {
+  const test = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), size = ADS[kind || (innerWidth < 520 ? 'narrow' : innerWidth < 1130 ? 'medium' : 'wide')]; if (!test && !(ADS.on && size.page)) return '';
   const inside = ADS.on && !test ? `<iframe title="Advertisement" src="${size.page}" width="${size.w}" height="${size.h}" loading="lazy" scrolling="no" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>` : `<div class="adtest" style="width:${size.w}px;height:${size.h}px">Ad space ${size.w} x ${size.h}. Only you see this.</div>`;
   return `<aside class="ad" aria-label="Advertisement"><span>Ad</span>${inside}</aside>`;
 }
@@ -137,8 +137,8 @@ async function results(path, params) {
       <div class="tools"><button class="btn" id="openf" type="button">Filters${chips.length ? ` (${chips.length})` : ''}</button><label class="sr" for="sort">Sort by</label><select id="sort">${Object.entries(SORTS).map(([k, n]) => `<option value="${k}" ${(params.get('sort') || 'best') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
       ${r.corrected ? `<p class="note">No exact match, so this shows results for <strong>${esc(r.corrected)}</strong>.</p>` : ''}
       <div class="chips">${chips.map(([k, v, n]) => `<button data-rm="${esc(k)}" data-v="${esc(v)}" aria-label="Remove filter ${esc(n)}">${esc(n)}</button>`).join('')}${chips.length > 1 ? '<button class="clear" data-clear>Clear all</button>' : ''}</div>
-      ${r.items.length ? `<div class="grid">${r.items.map((p, i) => (i === 12 ? adSlot() : i === 24 ? adSlot(true) : '') + card(p)).join('')}</div>` : `<div class="empty"><h2>Nothing matches</h2><p>${chips.length ? 'Remove a filter or two to see more items.' : 'Try fewer words, a brand name, or the model number.'}</p>${chips.length ? '<button class="btn go" data-clear>Clear all filters</button>' : '<a class="btn go" href="/">Browse categories</a>'}</div>`}
-      ${r.pages > 1 ? `<div class="pager">${r.page > 1 ? `<a class="btn" href="${at(path, params, { page: r.page > 2 ? r.page - 1 : null })}">Previous</a>` : ''}<span>Page ${count(r.page)} of ${count(r.pages)}</span>${r.page < r.pages ? `<a class="btn" href="${at(path, params, { page: r.page + 1 })}">Next</a>` : ''}</div>` : ''}</section></div>`;
+      ${r.items.length ? `<div class="grid">${r.items.map((p, i) => (i === 12 ? adSlot() : i === 24 ? adSlot('box') : '') + card(p)).join('')}</div>` : `<div class="empty"><h2>Nothing matches</h2><p>${chips.length ? 'Remove a filter or two to see more items.' : 'Try fewer words, a brand name, or the model number.'}</p>${chips.length ? '<button class="btn go" data-clear>Clear all filters</button>' : '<a class="btn go" href="/">Browse categories</a>'}</div>`}
+      ${r.pages > 1 ? `<div class="pager">${r.page > 1 ? `<a class="btn" href="${at(path, params, { page: r.page > 2 ? r.page - 1 : null })}">Previous</a>` : ''}<span>Page ${count(r.page)} of ${count(r.pages)}</span>${r.page < r.pages ? `<a class="btn" href="${at(path, params, { page: r.page + 1 })}">Next</a>` : ''}</div>` : ''}</section>${r.items.length > 8 && innerWidth >= 1370 ? `<div class="rail">${adSlot('tall')}</div>` : ''}</div>`;
 }
 const at = (path, params, change) => { const p = new URLSearchParams(params); for (const [k, v] of Object.entries(change)) v == null || v === '' ? p.delete(k) : p.set(k, v); const s = p.toString(); return path + (s ? '?' + s : ''); };
 
@@ -147,7 +147,7 @@ async function product(id) {
   const live = p.offers.filter(o => o.p && o.s !== false), best = live[0] || p.offers.find(o => o.p) || p.offers[0], most = Math.max(...p.offers.map(o => o.p || 0)), g = groupOf(p.cat), specs = Object.entries(p.specs), dear = Math.max(...live.map(o => o.p), 0);
   return `<div class="wrap"><div class="prod"><div class="pics">${pic(p, false)}<div class="two">${toggles(p)}</div></div>
     <div class="more">${specs.length ? `<h2>Key specs</h2><dl class="specs">${specs.map(([k, v]) => `<div><dt>${esc(meta.specs[k] || k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-      ${p.desc ? `<h2>Description</h2><p class="desc" dir="auto">${esc(p.desc)}${p.desc.length > 395 ? '...' : ''}</p>` : ''}${adSlot(true)}</div>
+      ${p.desc ? `<h2>Description</h2><p class="desc" dir="auto">${esc(p.desc)}${p.desc.length > 395 ? '...' : ''}</p>` : ''}${adSlot('box')}</div>
     <div class="info"><div class="crumbs"><a href="/">Home</a><a href="/g/${g.id}">${g.name}</a><a href="/c/${p.cat}">${catName(p.cat)}</a></div><h1 dir="auto">${esc(p.title)}</h1>
       ${p.brand ? `<p class="meta" style="margin-top:8px">Brand: <a href="${at('/c/' + p.cat, '', { brand: p.brand })}">${esc(p.brand)}</a></p>` : ''}
       <div class="best"><div>${best.p ? `${price(best.p)}<p>${live.length ? 'Best price' : 'Last price, out of stock'} at <b>${esc(shopName(best.h))}</b>${live.length > 1 && dear > best.p ? `. ${jod(Math.round((dear - best.p) * 100) / 100)} JOD less than the highest.` : ''}</p>` : `<b>Price on request</b><p>Ask ${esc(shopName(best.h))} for a price.</p>`}</div><a class="btn go" href="${link(best.u)}" target="_blank" rel="noopener noreferrer">Go to ${esc(shopName(best.h))}</a></div>
@@ -163,7 +163,7 @@ const CART_MAX = 60; let cartItems = [];
 const cartLines = () => cartItems.map(p => ({ id: p.id, image: p.image, title: p.title, category: catName(p.cat), brand: p.brand || '', shop: shopName(p.shop), qty: inCart(p.id)?.n || 1, price: p.price ?? null, stock: p.stock, url: p.url }));
 async function cartPage() {
   document.title = 'Cart - Rig Hub'; cartItems = cart.length ? await api('many', cart.map(c => c.id)) : [];
-  return `<div class="wrap page" id="cart">${cartHtml()}</div>`;
+  return `<div class="wrap page" id="cart">${cartHtml()}</div>${cartItems.length ? adSlot('short') : ''}`; // outside #cart, so changing a quantity does not reload the ad
 }
 function cartHtml() {
   cartItems = cartItems.filter(p => inCart(p.id));
@@ -193,7 +193,7 @@ async function comparePage() {
 }
 async function shopsPage() {
   document.title = 'Shops - Rig Hub'; const all = await api('shops'), on = all.filter(s => s.listed).sort((a, b) => b.listed - a.listed), off = all.filter(s => !s.listed);
-  return `<div class="wrap page"><h1>Shops</h1><p>Rig Hub reads ${on.length} of the ${all.length} shops on its list. It only lists tech and coffee items, so a shop may sell more than the number here.</p>
+  return `<div class="wrap page"><h1>Shops</h1><p>Rig Hub reads ${on.length} of the ${all.length} shops on its list. It only lists tech and coffee items, so a shop may sell more than the number here.</p>${adSlot(innerWidth < 520 ? 'narrow' : 'medium')}
     <table class="shops"><thead><tr><th>Shop</th><th class="num">Items on Rig Hub</th><th class="num opt-col">Last checked</th><th class="num">Website</th></tr></thead><tbody>${on.map(s => `<tr><td><strong>${esc(s.name)}</strong></td><td class="num"><a href="/search?shop=${esc(s.host)}">${count(s.listed)}</a></td><td class="num opt-col">${s.checked ? ago(s.checked) : ''}</td><td class="num"><a href="${link(s.url)}" target="_blank" rel="noopener noreferrer">Visit</a></td></tr>`).join('')}</tbody></table>
     ${off.length ? `<h2>Not included</h2><table class="shops"><tbody>${off.map(s => `<tr><td><strong>${esc(s.name)}</strong></td><td>${esc(s.why || 'No tech or coffee items found')}</td><td class="num"><a href="${link(s.url)}" target="_blank" rel="noopener noreferrer">Visit</a></td></tr>`).join('')}</tbody></table>` : ''}</div>`;
 }

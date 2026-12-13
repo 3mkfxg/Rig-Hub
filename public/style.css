@@ -163,3 +163,6 @@ footer { background: var(--board-2); color: var(--on-board-2); margin-top: 56px;
 .ad { grid-column: 1 / -1; display: grid; justify-items: center; gap: 4px; padding-block: 12px; } .ad > span { color: var(--ink-2); font-size: .78rem; }
 .ad iframe { border: 0; display: block; max-width: 100%; } .adtest { max-width: 100%; display: grid; place-items: center; text-align: center; background: var(--panel); border: 1px dashed var(--line); color: var(--ink-2); font-size: .85rem; }
 .text { max-width: 720px; } .text h2 { font-size: 1.15rem; margin: 24px 0 6px; }
+.results:has(.rail) { grid-template-columns: 270px minmax(0, 1fr) 160px; } .rail { position: sticky; top: 88px; } .rail .ad { padding-block: 0; }
+@media (max-width: 1369px) { .rail { display: none; } .results:has(.rail) { grid-template-columns: 270px minmax(0, 1fr); } }
+@media (max-width: 860px) { .results:has(.rail) { grid-template-columns: minmax(0, 1fr); } }

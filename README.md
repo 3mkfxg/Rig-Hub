@@ -62,7 +62,7 @@ Add its address to `urls.txt` and run `npm run scrape -- --only its-address.com`
 | `scraper/nightly.mjs` | Checks and midnight timing for the online refresh |
 | `public/` | The pages |
 | `public/engine.js` | Search and filters, running in the visitor's browser |
-| `public/ads.js` | Turns ads on or off. The banner codes are in `ad-wide.html` and `ad-narrow.html` |
+| `public/ads.js` | Turns ads on or off. The banner codes are in the `ad-....html` pages |
 | `lib/search.mjs` | The full search, used to prepare the home page and to test `engine.js` |
 | `server.mjs` | Shows the website on this computer and runs the daily update |
 | `.github/workflows/refresh.yml` | The nightly refresh online |

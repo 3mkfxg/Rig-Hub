@@ -8,6 +8,14 @@
   ! Content-Security-Policy
 /ad-narrow
   ! Content-Security-Policy
+/ad-medium
+  ! Content-Security-Policy
+/ad-box
+  ! Content-Security-Policy
+/ad-tall
+  ! Content-Security-Policy
+/ad-short
+  ! Content-Security-Policy
 /data/*
   Cache-Control: public, max-age=31536000, immutable
 /data/meta.json
