@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rig Hub</title>
+<meta name="description" content="Compare prices for PC parts, laptops, phones, coffee machines, beans and more across Jordanian shops.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
+<link rel="preconnect" href="https://3mkfxg.github.io" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="top">
+  <div class="bar">
+    <a class="logo" href="/" aria-label="Rig Hub home"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="/icon.svg#mark"/></svg>Rig Hub</a>
+    <form id="search" role="search" action="/search">
+      <label class="sr" for="q">Search all shops</label>
+      <input id="q" name="q" type="search" placeholder="Search parts, phones, coffee machines..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
+      <button type="submit">Search</button>
+      <div id="suggest" role="listbox" aria-label="Suggestions" hidden></div>
+    </form>
+    <nav aria-label="Main">
+      <button id="browse" type="button" aria-expanded="false" aria-controls="menu">Categories</button>
+      <a href="/cart">Cart <b id="ncart"></b></a>
+      <a href="/shops">Shops</a>
+    </nav>
+  </div>
+  <div id="menu" hidden></div>
+</header>
+<div id="refresh" hidden><div class="wrap"><span id="state"></span><button id="show" type="button" hidden>New prices are ready. Show them</button><span class="next">Next refresh in <b id="left" role="timer"></b><span class="at"> (12 AM Jordan time)</span></span></div></div>
+<main id="main" tabindex="-1"></main>
+<div id="tray" hidden></div>
+<footer>
+  <div class="wrap">
+    <p><strong>Rig Hub</strong> We help you find what you need, not what you want.</p>
+    <p>Prices come from each shop's own website and can change. Check the shop's page before you buy. Rig Hub does not sell anything. <a href="/privacy">Privacy</a></p>
+  </div>
+</footer>
+<div id="live" class="sr" aria-live="polite"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+# Rig Hub
+
+We help you find what you need, not what you want.
+
+Rig Hub compares prices for tech and coffee across the Jordanian shops listed in `urls.txt`. It needs Node.js 20 or newer and has no packages to install.
+
+## Run it
+
+Double-click `Start Rig Hub.bat`, or:
+
+```powershell
+npm start
+```
+
+Then open http://localhost:4321.
+
+While it runs on this computer, Rig Hub reads every shop once a day from 10 PM Jordan time, or when it opens if that was missed. Every product page is read again each day, which uses a lot of data. Turn it off with the environment variable `AUTO_UPDATE=0`.
+
+How the online version works: [GO-ONLINE.md](GO-ONLINE.md).
+
+## Open it on other devices
+
+Double-click `Start Rig Hub on network.bat` instead. The window shows an address such as `http://192.168.1.20:4321`. Open it on any phone or computer connected to the same Wi-Fi or router.
+
+- If Windows asks about the firewall, allow Node.js on private networks.
+- The address can change when the router or computer restarts. The window always shows the current one.
+- Anyone on the same network can open the site, so use the normal start file on public Wi-Fi.
+- Each device keeps its own cart.
+
+## Shopping cart
+
+Add to cart keeps up to 60 items, with quantities, in the visitor's own browser. The cart page downloads the list as an Excel (`.xlsx`) or text (`.txt`) file. Each item uses its best price, and items that are out of stock or have no price are left out of the total. The files are made in `public/cart.js`.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Runs the website and the automatic updates |
+| `npm run scrape` | Reads all shops now, then rebuilds the catalog |
+| `npm run scrape -- --only gts.jo,dna.jo` | Reads only these shops |
+| `npm run scrape -- --minutes 20` | Limits the time per shop. The next run continues where it stopped |
+| `npm run build` | Rebuilds categories, matches and the finished website in `dist/` without visiting the shops |
+| `npm test` | Runs the tests |
+
+Do not run `npm run scrape` while an automatic update is running.
+
+## Add a shop
+
+Add its address to `urls.txt` and run `npm run scrape -- --only its-address.com`. Shopify, WooCommerce and most shops with a sitemap work without any setup. If one does not, add a line for it in `scraper/sites.mjs`, where every option is explained at the top.
+
+## How it works
+
+| File | Job |
+| --- | --- |
+| `scraper/sites.mjs` | Per-shop settings and display names |
+| `scraper/http.mjs` | Requests: obeys robots.txt and crawl delays, backs off, stops when a shop refuses |
+| `scraper/extract.mjs` | Reads name, price, stock and image from a product page |
+| `scraper/scrape.mjs` | Visits the shops, saves to `data/raw` |
+| `scraper/classify.mjs` | Categories, brands and the specs used as filters |
+| `scraper/catalog.mjs` | Groups the same product across shops, writes `data/catalog.json` |
+| `scraper/site.mjs` | Cuts the catalog into small files and writes the finished website to `dist/` |
+| `scraper/nightly.mjs` | Checks and midnight timing for the online refresh |
+| `public/` | The pages |
+| `public/engine.js` | Search and filters, running in the visitor's browser |
+| `public/ads.js` | Ad settings. Ads are off until you add your own keys |
+| `lib/search.mjs` | The full search, used to prepare the home page and to test `engine.js` |
+| `server.mjs` | Shows the website on this computer and runs the daily update |
+| `.github/workflows/refresh.yml` | The nightly refresh online |
+
+
+The site listens on this computer only. To let other devices on your network open it, start it with `HOST=0.0.0.0`.

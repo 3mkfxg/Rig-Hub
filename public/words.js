@@ -1,0 +1,36 @@
+// Search words shared by the website (in the browser) and the tools that prepare its data.
+export const normalize = s => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ًͯ-ْـ]/g, '')
+  .replace(/(?<=[a-z])['’`](?=[a-z])/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+/** "RTX 5060", "RTX5060" and "rtx-5060" should all find each other, so glued words are split too. */
+export function tokens(s) {
+  const out = new Set();
+  for (let w of normalize(s).split(/[^\p{L}\p{N}.]+/u)) {
+    w = w.replace(/^\.+|\.+$/g, ''); if (!w) continue;
+    out.add(w);
+    if (/^ال.{3,}/.test(w)) out.add(w.slice(2));
+    const parts = w.match(/^([a-z]{2,})(\d{2,}.*)$|^(\d+)([a-z]{2,})$/);
+    if (parts) for (const p of parts.slice(1)) if (p) out.add(p);
+  }
+  return [...out];
+}
+
+// Words people type -> words shops write.
+export const SYN = {
+  'لابتوب': 'laptop', 'لابتوبات': 'laptop', 'لاب': 'laptop', 'ماوس': 'mouse', 'كيبورد': 'keyboard', 'كيبوردات': 'keyboard', 'طابعه': 'printer', 'طابعات': 'printer', 'حبر': 'ink', 'موبايل': 'phone', 'موبايلات': 'phone', 'هاتف': 'phone', 'تلفون': 'phone',
+  'ايفون': 'iphone', 'سامسونج': 'samsung', 'شاومي': 'xiaomi', 'هواوي': 'huawei', 'قهوه': 'coffee', 'بن': 'coffee', 'اسبريسو': 'espresso', 'اسبرسو': 'espresso', 'مطحنه': 'grinder', 'كبسولات': 'capsules', 'راوتر': 'router', 'شاحن': 'charger', 'كيبل': 'cable', 'كابل': 'cable',
+  'بلايستيشن': 'playstation', 'كاميرا': 'camera', 'كاميرات': 'camera', 'تابلت': 'tablet', 'ايباد': 'ipad', 'كرسي': 'chair', 'معالج': 'processor', 'رام': 'ram', 'رامات': 'ram', 'هارد': 'drive', 'سماعه': 'headphones', 'سماعات': 'headphones', 'تلفزيون': 'tv', 'ساعه': 'watch', 'شاشه': 'monitor', 'شاشات': 'monitor', 'ديلونجي': 'delonghi', 'باور': 'power', 'بانك': 'bank',
+  gpu: 'graphics', vga: 'graphics', cpu: 'processor', psu: 'power', mobo: 'motherboard', mics: 'microphone', mic: 'microphone', earphones: 'earbuds', airbuds: 'earbuds', cellphone: 'phone', mobile: 'phone', television: 'tv', screen: 'monitor', notebook: 'laptop', pc: 'desktop', ps5: 'playstation', ps4: 'playstation', headphone: 'headphones',
+};
+// What a category is called in everyday words. Typing one of these puts that category first.
+export const ALIASES = {
+  gpu: 'graphics card gpu vga video', cpu: 'processor cpu', motherboard: 'motherboard mobo', ram: 'ram memory', ssd: 'ssd nvme m.2', hdd: 'hard drive hdd', psu: 'power supply psu', case: 'pc case', cooling: 'cooler cooling fan thermal paste', laptop: 'laptop laptops notebook', desktop: 'desktop gaming pc computer', tablet: 'tablet ipad',
+  monitor: 'monitor monitors screen', tv: 'tv television', keyboard: 'keyboard keyboards', mouse: 'mouse mice', headset: 'headset headphones', headphones: 'headphones headphone', earbuds: 'earbuds earphones airpods', speaker: 'speaker speakers soundbar', phone: 'phone phones smartphone mobile iphone', smartwatch: 'smartwatch watch', printer: 'printer printers', ink: 'ink toner cartridge',
+  router: 'router wifi', console: 'console playstation ps5 xbox nintendo', controller: 'controller gamepad', game: 'game games', espresso: 'espresso coffee machine', 'capsule-machine': 'capsule machine nespresso', 'coffee-maker': 'coffee maker filter', turkish: 'turkish coffee', grinder: 'coffee grinder', beans: 'coffee beans', capsules: 'coffee capsules pods', camera: 'camera lens', 'security-cam': 'security camera cctv', powerbank: 'power bank powerbank', charger: 'charger', cable: 'cable cables', chair: 'gaming chair desk',
+};
+// Accessories rank below the product itself: "iphone 17" should show phones before cases.
+export const MAIN = new Set(['laptop', 'phone', 'tablet', 'gpu', 'cpu', 'motherboard', 'ram', 'ssd', 'monitor', 'desktop', 'console', 'espresso', 'capsule-machine', 'coffee-maker', 'turkish', 'grinder', 'beans', 'printer', 'camera', 'smartwatch', 'tv', 'keyboard', 'mouse', 'headset', 'earbuds', 'headphones', 'speaker', 'router']);
+export const MINOR = new Set(['phone-case', 'phone-part', 'watch-strap', 'laptop-part', 'laptop-acc', 'phone-holder', 'console-acc', 'cable', 'camera-acc', 'coffee-part', 'battery', 'tech']);
+
+export const naturalSort = (a, b) => { const x = parseFloat(String(a).replace(/[^\d.]/g, '')), y = parseFloat(String(b).replace(/[^\d.]/g, '')); const u = s => /TB|kg/.test(s) ? 1000 : 1; return Number.isFinite(x) && Number.isFinite(y) && (x * u(a) !== y * u(b)) ? x * u(a) - y * u(b) : String(a).localeCompare(String(b)); };
+
+export const bins = sorted => { const hi = sorted[Math.floor(sorted.length * 0.97)], lo = sorted[0], n = 24, out = Array(n).fill(0); if (hi <= lo) return []; for (const p of sorted) out[Math.min(n - 1, Math.floor((p - lo) / (hi - lo) * n))]++; return out; };

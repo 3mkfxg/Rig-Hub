@@ -1,0 +1,17 @@
+{
+  "name": "rig-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rig Hub - price comparison for tech and coffee across Jordanian shops",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node --max-old-space-size=4096 server.mjs",
+    "scrape": "node --max-old-space-size=4096 scraper/scrape.mjs",
+    "build": "node --max-old-space-size=4096 scraper/catalog.mjs && node --max-old-space-size=4096 scraper/site.mjs",
+    "test": "node --test",
+    "publish-site": "node --max-old-space-size=4096 scraper/site.mjs && npx --yes wrangler@4 pages deploy dist --project-name righub --branch main --commit-dirty=true"
+  }
+}

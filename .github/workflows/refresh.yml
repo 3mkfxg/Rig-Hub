@@ -1,0 +1,61 @@
+# Reads every shop from 10 PM in Jordan and publishes the new prices at 12 AM. Needs no tokens or secrets.
+name: Refresh prices
+on:
+  workflow_dispatch:
+    inputs:
+      now: { description: Publish as soon as it is ready, type: boolean, default: false }
+  schedule: # UTC. GitHub can start these late or skip one, so there are spares. A spare stops at once when the refresh is already done.
+    - cron: '5 19 * * *' # 10:05 PM in Jordan
+    - cron: '35 19 * * *'
+    - cron: '5 20 * * *'
+    - cron: '5 21 * * *'
+    - cron: '5 23 * * *'
+concurrency: { group: refresh, cancel-in-progress: false }
+permissions: { contents: write, pages: write, id-token: write }
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    environment: { name: github-pages }
+    env: { GH_TOKEN: '${{ github.token }}', NOW: '${{ inputs.now }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Get the last saved prices
+        run: |
+          mkdir -p data
+          gh release download data -p prices.tar.gz && tar xzf prices.tar.gz && rm prices.tar.gz
+      - name: Skip if today's refresh is already done
+        id: check
+        run: node scraper/nightly.mjs due "$NOW" | tee -a "$GITHUB_OUTPUT"
+      - name: Read the shops
+        if: steps.check.outputs.due == 'yes'
+        run: node --max-old-space-size=8192 scraper/scrape.mjs --minutes 85
+      - name: Make sure the result looks right
+        if: steps.check.outputs.due == 'yes'
+        run: node scraper/nightly.mjs verify
+      - name: Prepare the price files
+        if: steps.check.outputs.due == 'yes'
+        run: |
+          mkdir -p out && cp -r dist/data out/data
+          echo '<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Rig Hub price data</title><a href="https://righub.pages.dev/">Open Rig Hub</a>' > out/index.html
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.check.outputs.due == 'yes'
+        with: { path: out }
+      - name: Wait for 12 AM in Jordan
+        if: steps.check.outputs.due == 'yes'
+        run: node scraper/nightly.mjs wait "$NOW"
+      - uses: actions/deploy-pages@v4
+        if: steps.check.outputs.due == 'yes'
+      - name: Save the prices for tomorrow
+        if: steps.check.outputs.due == 'yes'
+        run: |
+          tar czf prices.tar.gz data/raw data/updates.json data/last.json
+          gh release upload data prices.tar.gz --clobber
+      - name: Note the date (GitHub pauses schedules in projects without changes)
+        if: steps.check.outputs.due == 'yes'
+        run: |
+          date -u +%F > last-refresh.txt
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add last-refresh.txt && (git diff --cached --quiet || (git commit -qm "Prices refreshed" && git pull -q --rebase && git push -q))
