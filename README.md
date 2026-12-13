@@ -1,2 +1,0 @@
-# Rig-Hub
-Rig Hub
