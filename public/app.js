@@ -85,8 +85,8 @@ addEventListener('click', e => {
 // ---------------------------------------------------------------- ads
 /** One labelled banner in a limited frame: it may open the advertiser's page after a click, but may not move the visitor away from Rig Hub.
  * The ad script needs browser storage (allow-same-origin). The space is reserved, so nothing jumps. */
-function adSlot() {
-  const test = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), size = innerWidth < 800 ? ADS.narrow : ADS.wide; if (!test && !ADS.on) return '';
+function adSlot(box = false) {
+  const test = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), size = box ? ADS.box : innerWidth < 800 ? ADS.narrow : ADS.wide; if (!test && !(ADS.on && size.page)) return '';
   const inside = ADS.on && !test ? `<iframe title="Advertisement" src="${size.page}" width="${size.w}" height="${size.h}" loading="lazy" scrolling="no" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>` : `<div class="adtest" style="width:${size.w}px;height:${size.h}px">Ad space ${size.w} x ${size.h}. Only you see this.</div>`;
   return `<aside class="ad" aria-label="Advertisement"><span>Ad</span>${inside}</aside>`;
 }
@@ -105,6 +105,7 @@ async function home() {
       <div class="picks">${[['laptop', 'Laptops'], ['gpu', 'Graphics cards'], ['phone', 'Smartphones'], ['espresso', 'Espresso machines'], ['beans', 'Coffee beans']].filter(([c]) => groupOf(c)).map(([c, n]) => `<a href="/c/${c}">${n}</a>`).join('')}</div></div><div class="art">${ART}</div>${PAUSE}</div></section>
     ${sec('Same item, very different price', 'In stock at three or more shops. The gap is what you save by choosing the cheapest.', h.gaps, '<a href="/search?multi=1&stock=1&sort=gap">See all price gaps</a>')}
     ${sec('Coffee corner', 'Machines, grinders, beans and brewing gear.', h.coffee, '<a href="/g/coffee-machines">All coffee machines</a>')}
+    <div class="wrap">${adSlot()}</div>
     ${sec('Prices that just dropped', 'Cheaper than the last time Rig Hub checked.', h.drops)}
     <section class="sec"><div class="wrap head"><h2>All categories</h2></div>${cats()}</section>`;
 }
@@ -136,7 +137,7 @@ async function results(path, params) {
       <div class="tools"><button class="btn" id="openf" type="button">Filters${chips.length ? ` (${chips.length})` : ''}</button><label class="sr" for="sort">Sort by</label><select id="sort">${Object.entries(SORTS).map(([k, n]) => `<option value="${k}" ${(params.get('sort') || 'best') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
       ${r.corrected ? `<p class="note">No exact match, so this shows results for <strong>${esc(r.corrected)}</strong>.</p>` : ''}
       <div class="chips">${chips.map(([k, v, n]) => `<button data-rm="${esc(k)}" data-v="${esc(v)}" aria-label="Remove filter ${esc(n)}">${esc(n)}</button>`).join('')}${chips.length > 1 ? '<button class="clear" data-clear>Clear all</button>' : ''}</div>
-      ${r.items.length ? `<div class="grid">${r.items.map((p, i) => (i === 12 ? adSlot() : '') + card(p)).join('')}</div>` : `<div class="empty"><h2>Nothing matches</h2><p>${chips.length ? 'Remove a filter or two to see more items.' : 'Try fewer words, a brand name, or the model number.'}</p>${chips.length ? '<button class="btn go" data-clear>Clear all filters</button>' : '<a class="btn go" href="/">Browse categories</a>'}</div>`}
+      ${r.items.length ? `<div class="grid">${r.items.map((p, i) => (i === 12 ? adSlot() : i === 24 ? adSlot(true) : '') + card(p)).join('')}</div>` : `<div class="empty"><h2>Nothing matches</h2><p>${chips.length ? 'Remove a filter or two to see more items.' : 'Try fewer words, a brand name, or the model number.'}</p>${chips.length ? '<button class="btn go" data-clear>Clear all filters</button>' : '<a class="btn go" href="/">Browse categories</a>'}</div>`}
       ${r.pages > 1 ? `<div class="pager">${r.page > 1 ? `<a class="btn" href="${at(path, params, { page: r.page > 2 ? r.page - 1 : null })}">Previous</a>` : ''}<span>Page ${count(r.page)} of ${count(r.pages)}</span>${r.page < r.pages ? `<a class="btn" href="${at(path, params, { page: r.page + 1 })}">Next</a>` : ''}</div>` : ''}</section></div>`;
 }
 const at = (path, params, change) => { const p = new URLSearchParams(params); for (const [k, v] of Object.entries(change)) v == null || v === '' ? p.delete(k) : p.set(k, v); const s = p.toString(); return path + (s ? '?' + s : ''); };
@@ -146,7 +147,7 @@ async function product(id) {
   const live = p.offers.filter(o => o.p && o.s !== false), best = live[0] || p.offers.find(o => o.p) || p.offers[0], most = Math.max(...p.offers.map(o => o.p || 0)), g = groupOf(p.cat), specs = Object.entries(p.specs), dear = Math.max(...live.map(o => o.p), 0);
   return `<div class="wrap"><div class="prod"><div class="pics">${pic(p, false)}<div class="two">${toggles(p)}</div></div>
     <div class="more">${specs.length ? `<h2>Key specs</h2><dl class="specs">${specs.map(([k, v]) => `<div><dt>${esc(meta.specs[k] || k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-      ${p.desc ? `<h2>Description</h2><p class="desc" dir="auto">${esc(p.desc)}${p.desc.length > 395 ? '...' : ''}</p>` : ''}</div>
+      ${p.desc ? `<h2>Description</h2><p class="desc" dir="auto">${esc(p.desc)}${p.desc.length > 395 ? '...' : ''}</p>` : ''}${adSlot(true)}</div>
     <div class="info"><div class="crumbs"><a href="/">Home</a><a href="/g/${g.id}">${g.name}</a><a href="/c/${p.cat}">${catName(p.cat)}</a></div><h1 dir="auto">${esc(p.title)}</h1>
       ${p.brand ? `<p class="meta" style="margin-top:8px">Brand: <a href="${at('/c/' + p.cat, '', { brand: p.brand })}">${esc(p.brand)}</a></p>` : ''}
       <div class="best"><div>${best.p ? `${price(best.p)}<p>${live.length ? 'Best price' : 'Last price, out of stock'} at <b>${esc(shopName(best.h))}</b>${live.length > 1 && dear > best.p ? `. ${jod(Math.round((dear - best.p) * 100) / 100)} JOD less than the highest.` : ''}</p>` : `<b>Price on request</b><p>Ask ${esc(shopName(best.h))} for a price.</p>`}</div><a class="btn go" href="${link(best.u)}" target="_blank" rel="noopener noreferrer">Go to ${esc(shopName(best.h))}</a></div>
