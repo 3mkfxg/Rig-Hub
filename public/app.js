@@ -102,9 +102,35 @@ function heart(state) {
   const h = $('#heart'); if (!h || !state) return;
   h.hidden = false; h.classList.toggle('broken', state === 'broken');
   h.title = state === 'broken' ? 'An ad blocker is on. Allow ads to mend the heart.' : 'Thank you for allowing ads!';
+  h.setAttribute('aria-label', h.title);
   try { localStorage.setItem('adHeart', state); } catch {}
 }
 try { heart(localStorage.getItem('adHeart')); } catch {}
+/** Clicking the heart opens a note in the middle of the screen: the request to allow ads, or one of these thank-yous at random. */
+const THANKS = [
+  'Thank you so much for helping! Every ad you see keeps Rig Hub free for everyone. You\'re awesome. 🤎',
+  'You just made 3MK F X G\'s day. Thank you for keeping Rig Hub alive! 🤎',
+  'Thanks a lot! People like you are the reason Rig Hub can stay free. 🤎',
+  'Thank you! Your support means more than you know. Happy building! 🤎',
+  'You\'re a legend. Thanks for allowing ads and helping Rig Hub grow! 🤎',
+  'Big thanks from Rig Hub! May your prices be low and your frames be high. 🤎',
+  'Thank you for being kind to a small, free website. It really helps a lot! 🤎',
+  'Thanks for the support! Hope you find exactly what you\'re looking for today. 🤎',
+];
+let lastThanks = -1;
+$('#heart').addEventListener('click', () => {
+  const d = $('#love'), broken = $('#heart').classList.contains('broken');
+  let i; do i = Math.floor(Math.random() * THANKS.length); while (i === lastThanks); if (!broken) lastThanks = i;
+  $('#love-text').innerHTML = broken
+    ? `<strong>Rig Hub is free for everyone.</strong> 3MK F X G made it and keeps it free. As a thank-you, please turn off your ad blocker for ${location.hostname}, so Rig Hub can stay free. ❤️`
+    : THANKS[i];
+  d.classList.toggle('broken', broken); d.showModal();
+});
+$('#love').addEventListener('click', e => { // Close, or a click on the dimmed backdrop outside the box
+  const d = e.currentTarget, r = d.getBoundingClientRect();
+  const outside = e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+  if (outside || e.target.matches('[data-close-love]')) d.close();
+});
 document.addEventListener('load', e => {
   const f = e.target; if (!f.matches?.('.ad iframe')) return;
   setTimeout(() => {
