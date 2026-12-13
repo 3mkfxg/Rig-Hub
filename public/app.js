@@ -14,7 +14,7 @@ function inCart(id) { return cart.find(c => c.id === id); }
 if (store.get('saved').length) { for (const id of store.get('saved')) if (!inCart(id)) cart.push({ id, n: 1 }); cart = cart.slice(0, 60); store.set('cart', cart); store.set('saved', []); }
 // Prices live in small files next to the site. A missing file comes back as the home page, so check that it really is data.
 // Online, the nightly refresh publishes them on GitHub. If that cannot be reached, the copy stored with the site is used.
-const LOCAL = /^(localhost|127\.|10\.|192\.168\.|172\.)/.test(location.hostname), NIGHTLY = 'https://3mkfxg.github.io/rig-hub/data/';
+const LOCAL = /^(localhost|127\.|10\.|192\.168\.|172\.)/.test(location.hostname), NIGHTLY = 'https://3mkfxg.github.io/Rig-Hub/data/';
 let base = LOCAL ? '/data/' : NIGHTLY;
 const engine = new Engine(async name => {
   if (name !== 'meta.json' || base === '/data/') return readData(name);
