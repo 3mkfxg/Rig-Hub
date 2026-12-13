@@ -90,6 +90,20 @@ function adSlot(kind) {
   const inside = ADS.on && !test ? `<iframe title="Advertisement" src="${size.page}" width="${size.w}" height="${size.h}" loading="lazy" scrolling="no" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>` : `<div class="adtest" style="width:${size.w}px;height:${size.h}px">Ad space ${size.w} x ${size.h}. Only you see this.</div>`;
   return `<aside class="ad" aria-label="Advertisement"><span>Ad</span>${inside}</aside>`;
 }
+/** When an ad blocker stops a banner, its space shows a short thank-you note instead (once a page); further blocked spaces close up.
+ * Blocked means: the frame was hidden, its page could not load, or the ad script failed (ad-*.html sets adBlocked). */
+const AD_NOTE = `<aside class="adnote" aria-label="A note from Rig Hub"><p><strong>Rig Hub is free for everyone.</strong> 3MK F X G made it and keeps it free. As a thank-you, please turn off your ad blocker for ${location.hostname}, so Rig Hub can stay free. ❤️</p></aside>`;
+function adBlocked(f) {
+  if (!f.offsetHeight) return true;
+  try { const d = f.contentDocument; return !d || !d.querySelector('script[src^="https://"]') || !!f.contentWindow.adBlocked; } catch { return true; }
+}
+document.addEventListener('load', e => {
+  const f = e.target; if (!f.matches?.('.ad iframe')) return;
+  setTimeout(() => {
+    const slot = f.closest('.ad'); if (!slot?.isConnected || !adBlocked(f)) return;
+    if ($('.adnote')) slot.remove(); else slot.outerHTML = AD_NOTE;
+  }, 3000);
+}, true);
 async function fillAlike() {
   const el = $('#alike'); if (!el) return;
   const items = await api('alike', el.dataset.id).catch(() => []); if (!items.length || !el.isConnected) return;

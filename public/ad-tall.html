@@ -8,8 +8,8 @@
 <style>html,body{margin:0;overflow:hidden;background:transparent}</style>
 </head>
 <body>
-<!-- Adsterra banner 160x600, exactly as they provide it -->
-<script>
+<!-- Adsterra banner 160x600, as they provide it. onerror tells Rig Hub when an ad blocker stops it -->
+<script data-cfasync="false">
   atOptions = {
     'key' : '5780926e6151a2a050e0763a6d17377d',
     'format' : 'iframe',
@@ -18,6 +18,6 @@
     'params' : {}
   };
 </script>
-<script data-cfasync="false" src="https://bauval.org/22/5780926e6151a2a050e0763a6d17377d"></script>
+<script data-cfasync="false" src="https://bauval.org/22/5780926e6151a2a050e0763a6d17377d" onerror="window.adBlocked=1"></script>
 </body>
 </html>
