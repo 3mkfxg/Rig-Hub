@@ -200,6 +200,15 @@ function privacyPage() {
     ${ADS.on ? '<h2>Ads</h2><p>Ads help keep Rig Hub free. They are labelled "Ad" and come from an ad company that can see your IP address and browser type and may use cookies or similar technology to choose and count ads. Ads have no effect on prices or on the order of results.</p>' : '<h2>Ads</h2><p>Rig Hub does not show ads right now. This page will say so before that changes.</p>'}
     <h2>Links to shops</h2><p>When you open a shop's website, that shop's own privacy rules apply.</p></div>`;
 }
+function termsPage() {
+  document.title = 'Terms - Rig Hub';
+  return `<div class="wrap page text"><h1>Terms</h1><p>&copy; 2026 Rig Hub. All rights reserved.</p>
+    <h2>What belongs to Rig Hub</h2><p>The Rig Hub name, logo, design, text and code. Please do not copy, republish or sell them, or make a copy of this website, without written permission.</p>
+    <h2>Collecting data</h2><p>Please do not use bots or scripts to copy Rig Hub's product matching or price comparisons in bulk. Search engines are welcome to list these pages.</p>
+    <h2>What belongs to others</h2><p>Product names, pictures, descriptions and trademarks belong to the shops and brands. Rig Hub shows them to help you find and compare items, and links to the shop that sells each one.</p>
+    <h2>Prices</h2><p>Prices and stock come from the shops' websites and may be wrong or out of date. Check the shop's page before you buy. Rig Hub does not sell anything and is not part of any purchase.</p>
+    <h2>What you may do</h2><p>Use Rig Hub for your own shopping, share links to it, and download your own cart list.</p></div>`;
+}
 const missing = () => { document.title = 'Not found - Rig Hub'; return '<div class="wrap page"><div class="empty"><h2>This page is not here</h2><p>The item may have been removed by the shop. Search for it again to see what is available now.</p><a class="btn go" href="/">Go to the home page</a></div></div>'; };
 
 // ---------------------------------------------------------------- navigation
@@ -209,7 +218,7 @@ async function render({ keep = false } = {}) {
   $('#q').value = params.get('q') || ''; closeMenus(); main.setAttribute('aria-busy', 'true');
   let html;
   try {
-    html = path === '/' ? await home() : /^\/(c|g)\/[\w-]+$/.test(path) || path === '/search' ? await results(path, params) : /^\/p\/\w+$/.test(path) ? await product(path.slice(3)) : path === '/cart' || path === '/saved' ? await cartPage() : path === '/compare' ? await comparePage() : path === '/privacy' ? privacyPage() : missing();
+    html = path === '/' ? await home() : /^\/(c|g)\/[\w-]+$/.test(path) || path === '/search' ? await results(path, params) : /^\/p\/\w+$/.test(path) ? await product(path.slice(3)) : path === '/cart' || path === '/saved' ? await cartPage() : path === '/compare' ? await comparePage() : path === '/privacy' ? privacyPage() : path === '/terms' ? termsPage() : missing();
   } catch (e) { html = e.status === 404 ? missing() : `<div class="wrap page"><div class="empty"><h2>Could not load this page</h2><p>The prices did not load. Check your internet connection, then try again.</p><button class="btn go" data-retry>Try again</button></div></div>`; }
   if (me !== seq) return;
   main.innerHTML = html; main.removeAttribute('aria-busy');

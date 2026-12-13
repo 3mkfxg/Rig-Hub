@@ -69,3 +69,7 @@ Add its address to `urls.txt` and run `npm run scrape -- --only its-address.com`
 
 
 The site listens on this computer only. To let other devices on your network open it, start it with `HOST=0.0.0.0`.
+
+## Copyright
+
+Copyright (c) 2026 Rig Hub. All rights reserved. This is not open source. See [LICENSE](LICENSE).
