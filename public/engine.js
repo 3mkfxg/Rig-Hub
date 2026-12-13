@@ -200,5 +200,4 @@ export class Engine {
     return this.cards(list.sort((a, b) => b[1] - a[1]).slice(0, 8).map(([x]) => x));
   }
   home() { return this.file('home.json'); }
-  shops() { return this.file('shops.json'); }
 }

@@ -63,7 +63,7 @@ export function siteFiles(catalog) {
   const common = vocab.filter(w => w.length > 2 && words.get(w).n > 1 && !/^[\d.]+$/.test(w)); put('w/vocab.json', [common.join(' '), common.map(w => words.get(w).n)]);
   for (let n = 0; n * CHUNK < list.length; n++) { put(`c/${n}.json`, cards.slice(n * CHUNK, (n + 1) * CHUNK)); put(`d/${n}.json`, details.slice(n * CHUNK, (n + 1) * CHUNK)); }
   ids.forEach((m, n) => put(`i/${n}.json`, m));
-  put('shops.json', catalog.shops); put('home.json', index.home());
+  put('home.json', index.home());
   files.set('data/meta.json', {
     version, built: catalog.built, stats: catalog.stats, specs: SPEC_NAMES, shops: Object.fromEntries(catalog.shops.map(s => [s.host, s.name])),
     groups: GROUPS.map(g => ({ id: g.id, name: g.name, cats: g.cats.filter(([c]) => index.counts[c]).map(([id, name]) => ({ id, name, n: index.counts[id] })) })),

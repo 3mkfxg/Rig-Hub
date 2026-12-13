@@ -191,12 +191,6 @@ async function comparePage() {
   return `<div class="wrap page"><h1>Compare</h1><p>Shaded rows are where these items differ.</p><div class="scroll"><table class="cmp"><tbody><tr><th scope="row"><span class="sr">Item</span></th>${items.map(i => `<td>${pic(i)}<a href="/p/${i.id}" dir="auto"><strong>${esc(i.title)}</strong></a><br><button class="btn" style="margin-top:10px" data-cmp="${i.id}" aria-pressed="true">Remove</button></td>`).join('')}</tr>
     ${row('Best price', i => i.price ? `<strong class="${i.price === low ? 'low' : ''}">${jod(i.price)} JOD</strong>` : 'On request')}${row('Cheapest at', i => `<a href="${link(i.url)}" target="_blank" rel="noopener noreferrer">${esc(shopName(i.shop))}</a>`)}${row('Shops', i => i.shops)}${row('Stock', i => i.stock === 1 ? 'In stock' : i.stock === 0 ? 'Out of stock' : 'Not stated')}${row('Brand', i => esc(i.brand || 'Not stated'))}${keys.map(k => row(esc(meta.specs[k]), i => esc(i.specs[k] || 'Not stated'))).join('')}</tbody></table></div></div>`;
 }
-async function shopsPage() {
-  document.title = 'Shops - Rig Hub'; const all = await api('shops'), on = all.filter(s => s.listed).sort((a, b) => b.listed - a.listed), off = all.filter(s => !s.listed);
-  return `<div class="wrap page"><h1>Shops</h1><p>Rig Hub reads ${on.length} of the ${all.length} shops on its list. It only lists tech and coffee items, so a shop may sell more than the number here.</p>${adSlot(innerWidth < 520 ? 'narrow' : 'medium')}
-    <table class="shops"><thead><tr><th>Shop</th><th class="num">Items on Rig Hub</th><th class="num opt-col">Last checked</th><th class="num">Website</th></tr></thead><tbody>${on.map(s => `<tr><td><strong>${esc(s.name)}</strong></td><td class="num"><a href="/search?shop=${esc(s.host)}">${count(s.listed)}</a></td><td class="num opt-col">${s.checked ? ago(s.checked) : ''}</td><td class="num"><a href="${link(s.url)}" target="_blank" rel="noopener noreferrer">Visit</a></td></tr>`).join('')}</tbody></table>
-    ${off.length ? `<h2>Not included</h2><table class="shops"><tbody>${off.map(s => `<tr><td><strong>${esc(s.name)}</strong></td><td>${esc(s.why || 'No tech or coffee items found')}</td><td class="num"><a href="${link(s.url)}" target="_blank" rel="noopener noreferrer">Visit</a></td></tr>`).join('')}</tbody></table>` : ''}</div>`;
-}
 function privacyPage() {
   document.title = 'Privacy - Rig Hub';
   return `<div class="wrap page text"><h1>Privacy</h1><p>Rig Hub has no accounts and does not ask for your name, email or phone number.</p>
@@ -215,7 +209,7 @@ async function render({ keep = false } = {}) {
   $('#q').value = params.get('q') || ''; closeMenus(); main.setAttribute('aria-busy', 'true');
   let html;
   try {
-    html = path === '/' ? await home() : /^\/(c|g)\/[\w-]+$/.test(path) || path === '/search' ? await results(path, params) : /^\/p\/\w+$/.test(path) ? await product(path.slice(3)) : path === '/cart' || path === '/saved' ? await cartPage() : path === '/compare' ? await comparePage() : path === '/shops' ? await shopsPage() : path === '/privacy' ? privacyPage() : missing();
+    html = path === '/' ? await home() : /^\/(c|g)\/[\w-]+$/.test(path) || path === '/search' ? await results(path, params) : /^\/p\/\w+$/.test(path) ? await product(path.slice(3)) : path === '/cart' || path === '/saved' ? await cartPage() : path === '/compare' ? await comparePage() : path === '/privacy' ? privacyPage() : missing();
   } catch (e) { html = e.status === 404 ? missing() : `<div class="wrap page"><div class="empty"><h2>Could not load this page</h2><p>The prices did not load. Check your internet connection, then try again.</p><button class="btn go" data-retry>Try again</button></div></div>`; }
   if (me !== seq) return;
   main.innerHTML = html; main.removeAttribute('aria-busy');
