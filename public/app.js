@@ -92,7 +92,9 @@ function adSlot(kind) {
 }
 /** When an ad blocker stops a banner, its space shows a short thank-you note instead (once a page); further blocked spaces close up.
  * Blocked means: the frame was hidden, its page could not load, or the ad script failed (ad-*.html sets adBlocked). */
-const AD_NOTE = `<aside class="adnote" aria-label="A note from Rig Hub"><p><strong>Rig Hub is free for everyone.</strong> 3MK F X G made it and keeps it free. As a thank-you, please turn off your ad blocker for ${location.hostname}, so Rig Hub can stay free. ❤️</p></aside>`;
+/** Hearts are drawn, not emoji, so they are the same brown on every device. */
+const brown = s => s.replaceAll('🤎', '<svg class="mini" viewBox="0 0 24 24" aria-hidden="true"><use href="#hp"/></svg>');
+const AD_NOTE = brown(`<aside class="adnote" aria-label="A note from Rig Hub"><p><strong>Rig Hub is free for everyone.</strong> 3MK F X G made it and keeps it free. As a thank-you, please turn off your ad blocker for ${location.hostname}, so Rig Hub can stay free. 🤎</p></aside>`);
 function adBlocked(f) {
   if (!f.offsetHeight) return true;
   try { const d = f.contentDocument; return !d || !d.querySelector('script[src^="https://"]') || !!f.contentWindow.adBlocked; } catch { return true; }
@@ -121,9 +123,9 @@ let lastThanks = -1;
 $('#heart').addEventListener('click', () => {
   const d = $('#love'), broken = $('#heart').classList.contains('broken');
   let i; do i = Math.floor(Math.random() * THANKS.length); while (i === lastThanks); if (!broken) lastThanks = i;
-  $('#love-text').innerHTML = broken
-    ? `<strong>Rig Hub is free for everyone.</strong> 3MK F X G made it and keeps it free. As a thank-you, please turn off your ad blocker for ${location.hostname}, so Rig Hub can stay free. ❤️`
-    : THANKS[i];
+  $('#love-text').innerHTML = brown(broken
+    ? `<strong>Rig Hub is free for everyone.</strong> 3MK F X G made it and keeps it free. As a thank-you, please turn off your ad blocker for ${location.hostname}, so Rig Hub can stay free. 🤎`
+    : THANKS[i]);
   d.classList.toggle('broken', broken); d.showModal();
 });
 $('#love').addEventListener('click', e => { // Close, or a click on the dimmed backdrop outside the box
