@@ -83,10 +83,11 @@ addEventListener('click', e => {
 });
 
 // ---------------------------------------------------------------- ads
-/** One labelled banner in a locked frame: no pop-ups without a click, no redirects, no access to the page. The space is reserved, so nothing jumps. */
+/** One labelled banner in a limited frame: it may open the advertiser's page after a click, but may not move the visitor away from Rig Hub.
+ * The ad script needs browser storage (allow-same-origin). The space is reserved, so nothing jumps. */
 function adSlot() {
-  const test = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), size = innerWidth < 800 ? ADS.narrow : ADS.wide; if (!test && !(ADS.on && size.key)) return '';
-  const inside = ADS.on && size.key ? `<iframe title="Advertisement" src="/ad?${esc(new URLSearchParams({ key: size.key, net: ADS.network, w: size.w, h: size.h }))}" width="${size.w}" height="${size.h}" loading="lazy" scrolling="no" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>` : `<div class="adtest" style="width:${size.w}px;height:${size.h}px">Ad space ${size.w} x ${size.h}. Only you see this.</div>`;
+  const test = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), size = innerWidth < 800 ? ADS.narrow : ADS.wide; if (!test && !ADS.on) return '';
+  const inside = ADS.on && !test ? `<iframe title="Advertisement" src="${size.page}" width="${size.w}" height="${size.h}" loading="lazy" scrolling="no" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>` : `<div class="adtest" style="width:${size.w}px;height:${size.h}px">Ad space ${size.w} x ${size.h}. Only you see this.</div>`;
   return `<aside class="ad" aria-label="Advertisement"><span>Ad</span>${inside}</aside>`;
 }
 async function fillAlike() {

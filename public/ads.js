@@ -1,8 +1,7 @@
-// Ads. Nothing is shown until `on` is true and a banner has a key.
-// Adsterra: add your site, create the two "Banner" units below (never Popunder, Social Bar or Smartlink), and paste each unit's key here.
+// Ads from Adsterra. Set `on` to false to hide them everywhere. The banner codes are in ad-wide.html and ad-narrow.html.
+// Only use "Banner" units, never Popunder, Social Bar or Smartlink.
 export const ADS = {
-  on: false,
-  network: 'https://www.highperformanceformat.com/', // the address in front of /KEY/invoke.js in the code Adsterra gives you
-  wide: { key: '', w: 728, h: 90 },    // computers
-  narrow: { key: '', w: 320, h: 50 },  // phones
+  on: true,
+  wide: { page: '/ad-wide', w: 728, h: 90 },     // computers
+  narrow: { page: '/ad-narrow', w: 320, h: 50 }, // phones
 };

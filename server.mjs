@@ -40,7 +40,7 @@ const CSP = fs.readFileSync(path.join(PUBLIC, '_headers'), 'utf8').match(/Conten
 const HEADERS = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'SAMEORIGIN' };
 function send(req, res, status, type, body, cache = 'no-cache') {
   const gz = /gzip/.test(req.headers['accept-encoding'] || '') && body.length > 900 && !/png|icon/.test(type);
-  res.writeHead(status, { ...HEADERS, ...(req.url.startsWith('/ad?') ? {} : { 'content-security-policy': CSP }), 'content-type': type, 'cache-control': cache, vary: 'accept-encoding', ...(gz ? { 'content-encoding': 'gzip' } : {}) });
+  res.writeHead(status, { ...HEADERS, ...(/^\/ad-(wide|narrow)$/.test(req.url) ? {} : { 'content-security-policy': CSP }), 'content-type': type, 'cache-control': cache, vary: 'accept-encoding', ...(gz ? { 'content-encoding': 'gzip' } : {}) });
   res.end(req.method === 'HEAD' ? undefined : gz ? zlib.gzipSync(body, { level: 5 }) : body);
 }
 
@@ -48,7 +48,7 @@ const server = http.createServer((req, res) => {
   try {
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(req, res, 405, 'text/plain', 'Method not allowed');
     const url = new URL(req.url, 'http://x');
-    const name = url.pathname === '/ad' ? '/ad.html' : decodeURIComponent(url.pathname), base = name.startsWith('/data/') ? DIST : PUBLIC, file = path.normalize(path.join(base, name));
+    const name = /^\/ad-(wide|narrow)$/.test(url.pathname) ? url.pathname + '.html' : decodeURIComponent(url.pathname), base = name.startsWith('/data/') ? DIST : PUBLIC, file = path.normalize(path.join(base, name));
     if (file.startsWith(base + path.sep) && path.extname(file) && fs.existsSync(file)) return send(req, res, 200, TYPES[path.extname(file)] || 'application/octet-stream', fs.readFileSync(file), base === DIST && name !== '/data/meta.json' ? 'public, max-age=31536000, immutable' : 'no-cache');
     if (path.extname(name)) return send(req, res, 404, 'text/plain', 'Not found');
     send(req, res, 200, TYPES['.html'], fs.readFileSync(path.join(PUBLIC, 'index.html')));
