@@ -165,3 +165,7 @@ footer { background: var(--board-2); color: var(--on-board-2); margin-top: 56px;
 .results:has(.rail) { grid-template-columns: 270px minmax(0, 1fr) 160px; } .rail { position: sticky; top: 88px; } .rail .ad { padding-block: 0; }
 @media (max-width: 1369px) { .rail { display: none; } .results:has(.rail) { grid-template-columns: 270px minmax(0, 1fr); } }
 @media (max-width: 860px) { .results:has(.rail) { grid-template-columns: minmax(0, 1fr); } }
+
+/* important notices: dark red on cream, readable in light and dark mode */
+.warn { color: #8b1414; background: #fbeedb; border-radius: 6px; } footer .warn { display: inline-block; padding: 1px 8px; margin-top: 2px; }
+div.warn { border-inline-start: 4px solid #8b1414; padding: 4px 16px 14px; margin-top: 24px; } div.warn h2 { margin-top: 10px; color: inherit; }

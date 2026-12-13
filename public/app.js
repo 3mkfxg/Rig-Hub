@@ -198,7 +198,7 @@ function privacyPage() {
     <h2>Searches</h2><p>Searching happens inside your browser. What you type is not sent to Rig Hub.</p>
     <h2>Other companies</h2><p>The company that hosts this site sees basic visit details, such as your IP address, to deliver pages and stop abuse. Product pictures load from the shops' own websites and fonts load from Google, so they also see your IP address.</p>
     ${ADS.on ? '<h2>Ads</h2><p>Ads help keep Rig Hub free. They are labelled "Ad" and come from an ad company that can see your IP address and browser type and may use cookies or similar technology to choose and count ads. Ads have no effect on prices or on the order of results.</p>' : '<h2>Ads</h2><p>Rig Hub does not show ads right now. This page will say so before that changes.</p>'}
-    <h2>Links to shops</h2><p>When you open a shop's website, that shop's own privacy rules apply.</p></div>`;
+    <div class="warn"><h2>Links to shops</h2><p>When you open a shop's website, that shop's own privacy rules apply. Rig Hub has no control over shop websites and cannot help with anything that happens there, such as orders, payments, delivery, returns or your personal data. On a shop's website, you are under that shop's rules.</p></div></div>`;
 }
 function termsPage() {
   document.title = 'Terms - Rig Hub';
