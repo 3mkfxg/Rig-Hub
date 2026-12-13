@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       now: { description: Publish as soon as it is ready, type: boolean, default: false }
+      rebuild: { description: Only rebuild from the saved prices, without reading the shops, type: boolean, default: false }
   schedule: # UTC. GitHub can start these late or skip one, so there are spares. A spare stops at once when the refresh is already done.
     - cron: '5 19 * * *' # 10:05 PM in Jordan
     - cron: '35 19 * * *'
@@ -30,8 +31,11 @@ jobs:
         id: check
         run: node scraper/nightly.mjs due "$NOW" | tee -a "$GITHUB_OUTPUT"
       - name: Read the shops
-        if: steps.check.outputs.due == 'yes'
+        if: steps.check.outputs.due == 'yes' && inputs.rebuild != true
         run: node --max-old-space-size=8192 scraper/scrape.mjs --minutes 85
+      - name: Rebuild from the saved prices
+        if: steps.check.outputs.due == 'yes' && inputs.rebuild == true
+        run: npm run build
       - name: Make sure the result looks right
         if: steps.check.outputs.due == 'yes'
         run: node scraper/nightly.mjs verify

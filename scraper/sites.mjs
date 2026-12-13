@@ -96,6 +96,12 @@ export const NAMES = {
   'brandatjordan.com': 'Brandat', 'jafarshop.com': 'Jafar Shop', 'dumyah.com': 'Dumyah',
 };
 
+// Shops whose terms of use forbid bots, scraping or automated data collection (checked 13 December 2026).
+// Rig Hub does not read them. To add one back, get the shop's written permission first, then remove it here.
+export const NO_BOTS = ['ammanzone.com', 'bambinijo.com', 'brandatjordan.com', 'catchyjo.net', 'compume.jo', 'dimitriscoffee.com', 'dumyah.com', 'funtouchjo.com', 'gameonjo.com', 'jafarshop.com',
+  'jarirstore.com', 'jo-cell.com', 'nasertech.com', 'neboroastery.com', 'pro4card.com', 'rock-store.net', 'sammanpc.com', 'teqane.com', 'wholeandall.com', 'yellowstore.jo'];
+for (const h of NO_BOTS) SITES[h] = { type: 'skip', why: 'Its terms do not allow automated collection' };
+
 export const hostOf = u => new URL(u).hostname.toLowerCase().replace(/^www\./, '');
 
 export function loadSites(file) {

@@ -203,6 +203,7 @@ function privacyPage() {
 function termsPage() {
   document.title = 'Terms - Rig Hub';
   return `<div class="wrap page text"><h1>Terms</h1><p>&copy; 2026 Rig Hub. All rights reserved.</p>
+    <h2>How prices are collected</h2><p>Once a day, a program reads the public product pages of shops in Jordan. It does not log in, it follows each shop's robots.txt rules, it reads a few pages at a time, and it stops when a shop refuses. Rig Hub does not read shops whose terms of use forbid automated collection. A shop that does not want to be listed can ask to be removed.</p>
     <h2>What belongs to Rig Hub</h2><p>The Rig Hub name, logo, design, text and code. Please do not copy, republish or sell them, or make a copy of this website, without written permission.</p>
     <h2>Collecting data</h2><p>Please do not use bots or scripts to copy Rig Hub's product matching or price comparisons in bulk. Search engines are welcome to list these pages.</p>
     <h2>What belongs to others</h2><p>Product names, pictures, descriptions and trademarks belong to the shops and brands. Rig Hub shows them to help you find and compare items, and links to the shop that sells each one.</p>

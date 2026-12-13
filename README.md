@@ -44,6 +44,10 @@ Add to cart keeps up to 60 items, with quantities, in the visitor's own browser.
 
 Do not run `npm run scrape` while an automatic update is running.
 
+## Shops that are not read
+
+Shops whose terms of use forbid bots or automated collection are listed in `NO_BOTS` in `scraper/sites.mjs`, and Rig Hub does not read them. Only remove one from that list after the shop gives written permission.
+
 ## Add a shop
 
 Add its address to `urls.txt` and run `npm run scrape -- --only its-address.com`. Shopify, WooCommerce and most shops with a sitemap work without any setup. If one does not, add a line for it in `scraper/sites.mjs`, where every option is explained at the top.
