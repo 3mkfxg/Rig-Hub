@@ -208,7 +208,7 @@ async function product(id) {
   const live = p.offers.filter(o => o.p && o.s !== false), best = live[0] || p.offers.find(o => o.p) || p.offers[0], most = Math.max(...p.offers.map(o => o.p || 0)), g = groupOf(p.cat), specs = Object.entries(p.specs), dear = Math.max(...live.map(o => o.p), 0);
   return `<div class="wrap"><div class="prod"><div class="pics">${pic(p, false)}<div class="two">${toggles(p)}</div></div>
     <div class="more">${specs.length ? `<h2>${tr('Key specs')}</h2><dl class="specs">${specs.map(([k, v]) => `<div><dt>${esc(tr(meta.specs[k] || k))}</dt><dd><bdi>${esc(value(k, v))}</bdi></dd></div>`).join('')}</dl>` : ''}
-      ${p.desc ? `<h2>${tr('Description')}</h2><p class="desc" dir="auto">${esc(p.desc)}${p.desc.length > 395 ? '...' : ''}</p>` : ''}${adSlot('box')}</div>
+      ${adSlot('box')}</div>
     <div class="info"><div class="crumbs"><a href="/">${tr('Home')}</a><a href="/g/${g.id}">${tr(g.name)}</a><a href="/c/${p.cat}">${catName(p.cat)}</a></div><h1 dir="auto">${esc(p.title)}</h1>
       ${p.brand ? `<p class="meta" style="margin-top:8px">${tr('Brand')}: <a href="${at('/c/' + p.cat, '', { brand: p.brand })}">${esc(p.brand)}</a></p>` : ''}
       <div class="best"><div>${best.p ? `${price(best.p)}<p>${live.length ? tr('Best price at {shop}', { shop: `<b>${esc(shopName(best.h))}</b>` }) : tr('Last price, out of stock at {shop}', { shop: `<b>${esc(shopName(best.h))}</b>` })}${live.length > 1 && dear > best.p ? `. ${tr('{price} less than the highest.', { price: cash(Math.round((dear - best.p) * 100) / 100) })}` : ''}</p>` : `<b>${tr('Price on request')}</b><p>${tr('Ask {shop} for a price.', { shop: esc(shopName(best.h)) })}</p>`}</div><a class="btn go" href="${link(best.u)}" target="_blank" rel="noopener noreferrer">${tr('Go to {shop}', { shop: esc(shopName(best.h)) })}</a></div>
@@ -216,7 +216,8 @@ async function product(id) {
       <table class="offers"><thead><tr><th>${tr('Shop')}</th><th>${tr('Price')}</th><th>${tr('Stock')}</th><th><span class="sr">${tr('Link')}</span></th></tr></thead><tbody>${p.offers.map(o => `<tr class="${o.s === false ? 'no' : ''}"><td><strong>${esc(shopName(o.h))}</strong>${o.t ? `<span class="same" dir="auto">${esc(o.t)}</span>` : ''}<span class="meta">${tr('Checked {when}', { when: ago(o.at) })}</span></td>
         <td class="num">${o.p ? `${cash(o.p)}${o.w ? ` <s class="was">${jod(o.w)}</s>` : ''}${p.offers.length > 1 ? `<div class="lane" aria-hidden="true"><i style="width:${Math.max(4, o.p / most * 100)}%"></i></div>` : ''}` : tr('On request')}</td>
         <td>${o.s === true ? `<span class="in-stock">${tr('In stock')}</span>` : o.s === false ? `<span class="out">${tr('Out of stock')}</span>` : `<span class="meta">${tr('Not stated')}</span>`}</td><td><a class="btn" href="${link(o.u)}" target="_blank" rel="noopener noreferrer" aria-label="${tr('View at {shop}', { shop: esc(shopName(o.h)) })}">${tr('View')}</a></td></tr>`).join('')}</tbody></table>
-      ${p.offers.length > 1 ? `<p class="meta" style="margin-top:10px">${tr('Items are matched by name, model number and specs. Check that the version is the one you need.')}</p>` : ''}</div></div>
+      ${p.offers.length > 1 ? `<p class="meta" style="margin-top:10px">${tr('Items are matched by name, model number and specs. Check that the version is the one you need.')}</p>` : ''}
+      ${p.desc ? `<h2 class="desc-h">${tr('Description')}</h2><p class="desc" dir="auto">${esc(p.desc)}${p.desc.length > 395 ? '...' : ''}</p>` : ''}</div></div>
     ${adSlot()}<section class="sec" id="alike" data-id="${esc(id)}" style="padding-inline:0" hidden></section></div>`;
 }
 

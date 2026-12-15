@@ -3,7 +3,7 @@
 //   date   year-month-day. The page shows it as day/month/year
 //   popup  true: each visitor also sees it once in a pop-up. Only the last one with popup is used
 //   needs  the pop-up waits until the price data has this filter. The Updates page shows the message at once
-export const INSTAGRAM = 'https://www.instagram.com/3mk_f_x_g/'; // where the Reply button goes
+export const INSTAGRAM = 'https://www.instagram.com/rig_hub_3mk_f_x_g/'; // where the Reply button goes
 
 export const UPDATES = [
   {
@@ -34,6 +34,8 @@ export const UPDATES = [
         ['In stock first', 'You now see only items that are in stock. Untick "In stock" to see the rest.'],
         ['Sold out items are one click away', 'When some items are out of stock, a link tells you how many and shows them.'],
         ['Easier to sort', 'You can sort any list by best offers.'],
+        ['Arabic and English', 'A new button at the top switches the whole website between Arabic and English, and the website remembers your choice.'],
+        ['New Updates tab', 'A new tab beside Cart that shows every update and what changed.'],
       ],
       bye: 'Thank you for using Rig Hub. Happy building! 🤎',
     },
@@ -46,6 +48,8 @@ export const UPDATES = [
         ['المتوفر أولاً', 'تظهر لك الآن المنتجات المتوفرة فقط. أزل علامة الصح عن "متوفر" لرؤية الباقي.'],
         ['المنتجات غير المتوفرة بضغطة واحدة', 'عندما تكون بعض المنتجات غير متوفرة، يخبرك رابط بعددها ويعرضها لك.'],
         ['ترتيب أسهل', 'يمكنك ترتيب أي قائمة حسب أفضل العروض.'],
+        ['العربية والإنجليزية', 'زر جديد في الأعلى يحوّل الموقع كله بين العربية والإنجليزية، والموقع يتذكر اختيارك.'],
+        ['صفحة التحديثات الجديدة', 'صفحة جديدة بجانب السلة تعرض كل التحديثات وما الذي تغيّر.'],
       ],
       bye: 'شكراً لاستخدامك <bdi>Rig Hub</bdi>. تجميعة موفقة! 🤎',
     },
