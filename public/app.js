@@ -275,7 +275,7 @@ function termsPage() {
 function updatesPage() {
   titled(tr('Updates')); const chosen = store.get('messages');
   return brown(`<div class="wrap page text ups"><h1>${tr('Updates')}</h1><p>${tr('Click the title of a message to make it small or to open it again.')}</p>
-    ${UPDATES.filter(u => !u.needs || meta.specs[u.needs]).map((u, i, all) => `<details class="up" data-up="${u.id}" ${chosen[u.id] ?? i === all.length - 1 ? 'open' : ''}><summary><h2>${u[lang()].title}</h2></summary>
+    ${UPDATES.map((u, i, all) => `<details class="up" data-up="${u.id}" ${chosen[u.id] ?? i === all.length - 1 ? 'open' : ''}><summary><h2>${u[lang()].title}</h2></summary>
       <div class="note-in"><time datetime="${u.date}">${u.date.split('-').reverse().join('/')}</time>${message(u)}<a class="btn go" href="${INSTAGRAM}" target="_blank" rel="noopener noreferrer">${tr('Reply on Instagram')}</a></div></details>`).join('')}</div>`);
 }
 const missing = () => { titled(tr('Not found')); return `<div class="wrap page"><div class="empty"><h2>${tr('This page is not here')}</h2><p>${tr('The item may have been removed by the shop. Search for it again to see what is available now.')}</p><a class="btn go" href="/">${tr('Go to the home page')}</a></div></div>`; };

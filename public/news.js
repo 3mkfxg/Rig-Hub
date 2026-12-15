@@ -2,7 +2,7 @@
 //   id     never change it after publishing: browsers use it to remember what was seen or made small
 //   date   year-month-day. The page shows it as day/month/year
 //   popup  true: each visitor also sees it once in a pop-up. Only the last one with popup is used
-//   needs  wait until the price data has this filter, so a message never announces something that is not there yet
+//   needs  the pop-up waits until the price data has this filter. The Updates page shows the message at once
 export const INSTAGRAM = 'https://www.instagram.com/3mk_f_x_g/'; // where the Reply button goes
 
 export const UPDATES = [
