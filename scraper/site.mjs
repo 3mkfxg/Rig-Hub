@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { idFor } from './catalog.mjs';
 import { GROUPS, GROUP_OF, SPEC_NAMES } from './classify.mjs';
+import { dealScore } from '../lib/deals.mjs';
 import { Index, card, off } from '../lib/search.mjs';
 import { MINOR, tokens } from '../public/words.js';
 import { CHUNK, ID_FILES, WORD_FILES, bucket, wordFile } from '../public/engine.js';
@@ -27,7 +28,7 @@ export function siteFiles(catalog) {
   const brands = [''], brandNo = new Map([['', 0]]), conditions = [''], cats = [];
   const no = (names, map, v) => { if (!map.has(v)) { map.set(v, names.length); names.push(v); } return map.get(v); };
   const conditionNo = new Map([['', 0]]);
-  const t = { cats, brands, conditions, shops, b: [], p: [], m: [], s: '', i: '', h: [], off: [], f: [], k: [] };
+  const t = { cats, brands, conditions, shops, b: [], p: [], m: [], s: '', i: '', h: [], off: [], deal: [], f: [], k: [] };
   const words = new Map(), specs = {}, cards = [], details = [], ids = Array.from({ length: ID_FILES }, () => ({}));
   const first = Math.min(...list.map(p => p.f));
 
@@ -37,7 +38,7 @@ export function siteFiles(catalog) {
     t.b.push(no(brands, brandNo, p.b || '')); t.p.push(p.p || 0); t.m.push(p.m && p.m !== p.p ? p.m : 0);
     t.s += p.s; t.i += p.i ? 1 : 0;
     const h = p.o.map(o => shopNo.get(o.h)); t.h.push(h.length === 1 ? h[0] : h);
-    t.off.push(Math.round(off(p) * 1000)); t.f.push(Math.round((p.f - first) / 36e5)); t.k.push(no(conditions, conditionNo, p.sp.condition || ''));
+    t.off.push(Math.round(off(p) * 1000)); t.deal.push(Math.round(dealScore(p) * 10)); t.f.push(Math.round((p.f - first) / 36e5)); t.k.push(no(conditions, conditionNo, p.sp.condition || ''));
 
     const { condition, ...rest } = p.sp, list = specs[p.c] ??= { keys: [], values: {}, rows: [] };
     for (const k in rest) if (!list.values[k]) { list.keys.push(k); list.values[k] = []; }
@@ -66,7 +67,7 @@ export function siteFiles(catalog) {
   put('home.json', index.home());
   files.set('data/meta.json', {
     version, built: catalog.built, stats: catalog.stats, specs: SPEC_NAMES, shops: Object.fromEntries(catalog.shops.map(s => [s.host, s.name])),
-    groups: GROUPS.map(g => ({ id: g.id, name: g.name, cats: g.cats.filter(([c]) => index.counts[c]).map(([id, name]) => ({ id, name, n: index.counts[id] })) })),
+    groups: GROUPS.map(g => ({ id: g.id, name: g.name, cats: g.cats.filter(([c]) => index.counts[c]).map(([id, name]) => ({ id, name, n: index.counts[id], now: index.inStock[id] || 0 })) })),
   });
   return files;
 }

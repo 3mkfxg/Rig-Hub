@@ -63,13 +63,17 @@ Add its address to `urls.txt` and run `npm run scrape -- --only its-address.com`
 | `scraper/extract.mjs` | Reads name, price, stock and image from a product page |
 | `scraper/scrape.mjs` | Visits the shops, saves to `data/raw` |
 | `scraper/classify.mjs` | Categories, brands and the specs used as filters |
+| `scraper/more-specs.mjs` | The extra filters of every category, such as RAM slots and motherboard size |
 | `scraper/catalog.mjs` | Groups the same product across shops, writes `data/catalog.json` |
 | `scraper/site.mjs` | Cuts the catalog into small files and writes the finished website to `dist/` |
 | `scraper/publish.mjs` | Puts the real website or the test copy online |
 | `scraper/nightly.mjs` | Checks and midnight timing for the online refresh |
 | `public/` | The pages |
 | `public/engine.js` | Search and filters, running in the visitor's browser |
+| `public/news.js` | The messages on the Updates page and in the pop-up. Add new ones at the end |
+| `public/lang.js`, `public/ar.js` | The language button, and the Arabic version of every sentence |
 | `public/ads.js` | Turns ads on or off. The banner codes are in the `ad-....html` pages |
+| `lib/deals.mjs` | Finds the best offers: items at least 25% cheaper than similar items in stock |
 | `lib/search.mjs` | The full search, used to prepare the home page and to test `engine.js` |
 | `server.mjs` | Shows the website on this computer and runs the daily update |
 | `.github/workflows/refresh.yml` | The nightly refresh online |

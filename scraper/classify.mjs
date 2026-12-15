@@ -1,4 +1,8 @@
 // Decides which Rig Hub category an item belongs to, its brand, and the specs used by the filters.
+import { FIRST_NAMES, MORE_NAMES, moreSpecs } from './more-specs.mjs';
+
+/** The shops' own text is kept up to this length. The page shows the first SHOWN letters. */
+export const KEPT = 1500, SHOWN = 400;
 
 export const GROUPS = [
   { id: 'pc-parts', name: 'PC Parts', cats: [
@@ -242,7 +246,8 @@ const sizeLabel = g => g >= 1000 ? `${+(g / 1000).toFixed(1)}TB` : `${g}GB`;
 /** Specs shown as filters. `desc` fills gaps the title leaves, only where that is safe. */
 export function specsOf(item, cat) {
   const s = ' ' + item.title.replace(/[“”″]/g, '"').replace(/[®™©]/g, '').replace(/\s+/g, ' ') + ' ', sp = {};
-  const full = s + ' ' + (item.desc || '') + ' ';
+  const clean = str => str.replace(/[“”″]/g, '"').replace(/[®™©]/g, ''), desc = item.desc || '';
+  const full = s + ' ' + desc.slice(0, SHOWN) + ' '; // the older specs also decide which items match, so they keep reading the short text
   const cond = /open ?box/i.test(s) ? 'Open box' : /refurb|renewed|مجدد/i.test(s) ? 'Refurbished' : /\bused\b|مستعمل/i.test(s + ' ' + (item.url || '').replace(/-/g, ' ')) ? 'Used' : null;
   if (cond) sp.condition = cond;
   const set = (k, v) => { if (v != null && v !== '' && sp[k] == null) sp[k] = v; };
@@ -330,8 +335,8 @@ export function specsOf(item, cat) {
     }
     case 'brewer': set('type', /french press|plunger/i.test(s) ? 'French press' : /moka|stovetop/i.test(s) ? 'Moka pot' : /aeropress/i.test(s) ? 'AeroPress' : /chemex/i.test(s) ? 'Chemex' : /cold brew/i.test(s) ? 'Cold brew' : /v60|dripper|pour/i.test(s) ? 'Pour over' : null); break;
   }
-  return sp;
+  return moreSpecs(s, clean(s + ' ' + desc + ' '), cat, sp, [SHOWN, KEPT].some(n => desc.length >= n - 2 && desc.length <= n));
 }
 
 // Which spec filters each category offers, in display order.
-export const SPEC_NAMES = { cpu: 'Processor', cpuModel: 'Processor model', gpu: 'Graphics', ram: 'RAM', storage: 'Storage', size: 'Screen size', refresh: 'Refresh rate', resolution: 'Resolution', panel: 'Panel', curved: 'Shape', vram: 'Video memory', chip: 'Chip maker', socket: 'Socket', chipset: 'Chipset', memory: 'Memory type', capacity: 'Capacity', speed: 'Speed', form: 'For', interface: 'Interface', watts: 'Power', rating: 'Efficiency', modular: 'Cabling', type: 'Type', radiator: 'Fan / radiator size', connection: 'Connection', layout: 'Layout', anc: 'Noise cancelling', length: 'Length', colour: 'Colour printing', functions: 'Functions', original: 'Original or compatible', wifi: 'Wi-Fi', ports: 'Ports', poe: 'PoE', platform: 'Platform', fits: 'Fits', network: 'Network', grinder: 'Grinder', pressure: 'Pressure', system: 'Capsule system', weight: 'Weight', roast: 'Roast', decaf: 'Decaf', origin: 'Origin', brew: 'Best for', condition: 'Condition' };
+export const SPEC_NAMES = { ...FIRST_NAMES, cpu: 'Processor', cpuModel: 'Processor model', gpu: 'Graphics', ram: 'RAM', storage: 'Storage', size: 'Screen size', refresh: 'Refresh rate', resolution: 'Resolution', panel: 'Panel', curved: 'Shape', vram: 'Video memory', chip: 'Chip maker', socket: 'Socket', chipset: 'Chipset', memory: 'Memory type', capacity: 'Capacity', speed: 'Speed', form: 'For', interface: 'Interface', watts: 'Power', rating: 'Efficiency', modular: 'Cabling', type: 'Type', radiator: 'Fan / radiator size', connection: 'Connection', layout: 'Layout', anc: 'Noise cancelling', length: 'Length', colour: 'Colour printing', functions: 'Functions', original: 'Original or compatible', wifi: 'Wi-Fi', ports: 'Ports', poe: 'PoE', platform: 'Platform', fits: 'Fits', network: 'Network', grinder: 'Grinder', pressure: 'Pressure', system: 'Capsule system', weight: 'Weight', roast: 'Roast', decaf: 'Decaf', origin: 'Origin', brew: 'Best for', ...MORE_NAMES, condition: 'Condition' };

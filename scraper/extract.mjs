@@ -1,4 +1,5 @@
 // Turns a product page into { title, price, was, stock, image, brand, sku, cats, desc }.
+import { KEPT } from './classify.mjs';
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '-', mdash: '-', rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', hellip: '...', trade: '', reg: '', deg: '°', times: 'x' };
 const cp = n => { try { return String.fromCodePoint(n); } catch { return ''; } };
 export const decode = s => String(s ?? '')
@@ -114,7 +115,7 @@ export function extractProduct(html, url, opt = {}) {
     stock: offer?.stock ?? stockOf(meta(html, 'product:availability').replace(/\s/g, '')) ?? (/out of stock|sold out|غير متوفر/i.test(near) ? false : /in stock|متوفر/i.test(near) ? true : null),
     image, brand: strip(text(p?.brand)), sku: strip(text(p?.mpn ?? p?.sku ?? p?.model)).slice(0, 60), gtin: strip(text(p?.gtin13 ?? p?.gtin ?? p?.gtin12)).slice(0, 20),
     cats: [strip(text(p?.category)), ...crumbs.slice(1, -1)].filter(Boolean).join(' > ').slice(0, 200),
-    desc: strip(text(p?.description) || meta(html, 'description')).slice(0, 400),
+    desc: strip(text(p?.description) || meta(html, 'description')).slice(0, KEPT),
   };
 }
 

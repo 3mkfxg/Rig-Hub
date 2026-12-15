@@ -1,11 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, specsOf, brandOf, sanePrice } from '../scraper/classify.mjs';
+import { GROUPS, SPEC_NAMES, classify, specsOf, brandOf, sanePrice } from '../scraper/classify.mjs';
+import { SPEC_MUST_AGREE } from '../scraper/catalog.mjs';
+import { FIRST_NAMES, MORE_NAMES, shareBoards } from '../scraper/more-specs.mjs';
+import { markDeals } from '../lib/deals.mjs';
 import { num, textPrice, extractProduct } from '../scraper/extract.mjs';
 import { parseRobots } from '../scraper/http.mjs';
 import { oneLanguage } from '../scraper/scrape.mjs';
 import { Index } from '../lib/search.mjs';
-import { cartTotal, toText, toXlsx } from '../public/cart.js';
+import { NOTE, cartTotal, toText, toXlsx } from '../public/cart.js';
+import * as ar from '../public/ar.js';
+import { THANKS, UPDATES } from '../public/news.js';
 import { siteFiles } from '../scraper/site.mjs';
 import { Engine } from '../public/engine.js';
 import { isDue, looksRight, nextMidnight, waitFor } from '../scraper/nightly.mjs';
@@ -26,7 +31,7 @@ test('items land in the right category', () => {
 
 test('specs and brands are read from titles', () => {
   const laptop = specsOf({ title: 'ASUS TUF Gaming F16 Laptop, Intel Core i7-14650HX, RTX 5060 8GB, 16GB DDR5, 1TB SSD, 16 Inch 165Hz' }, 'laptop');
-  assert.deepEqual(laptop, { cpu: 'Core i7', cpuModel: '14650HX', gpu: 'RTX 5060', ram: '16GB', storage: '1TB', size: '16"', refresh: '165Hz' });
+  assert.deepEqual(laptop, { cpu: 'Core i7', cpuModel: '14650HX', gpu: 'RTX 5060', ram: '16GB', storage: '1TB', size: '16"', refresh: '165Hz', gen: 'Intel 14th Gen', ramType: 'DDR5', kind: 'Gaming' });
   assert.equal(specsOf({ title: 'Kingston Fury 32GB (2x16GB) DDR5 6000MHz' }, 'ram').capacity, '32GB');
   assert.equal(brandOf({ title: 'شاحن يوجرين 65 واط' }, 'charger', 'x'), 'UGREEN');
 });
@@ -88,10 +93,10 @@ const engineFor = c => { const files = siteFiles(c); return { files, engine: new
 
 test('the browser search gives the same results as the full search', async () => {
   const { engine } = engineFor(structuredClone(catalog)), full = new Index(structuredClone(catalog));
-  for (const q of [{}, { q: 'rtx5060' }, { q: 'delonghi' }, { q: 'esspresso' }, { q: 'كرت شاشة' }, { q: 'iphone 17' }, { q: 'zzzz' }, { cat: ['gpu'], brand: ['ASUS'] }, { cat: ['gpu'], specs: { gpu: ['RTX 5060'] }, sort: 'low' }, { shop: ['b.jo'] }, { specs: { condition: ['Used'] } }, { group: 'nope' }]) {
+  for (const q of [{}, { q: 'rtx5060' }, { q: 'delonghi' }, { q: 'esspresso' }, { q: 'كرت شاشة' }, { q: 'iphone 17' }, { q: 'zzzz' }, { cat: ['gpu'], brand: ['ASUS'] }, { cat: ['gpu'], specs: { gpu: ['RTX 5060'] }, sort: 'low' }, { shop: ['b.jo'] }, { specs: { condition: ['Used'] } }, { group: 'nope' }, { stock: true }, { stock: true, cat: ['gpu'] }, { deal: true, sort: 'deal' }]) {
     const a = full.search(q), b = await engine.call('search', q), by = l => Object.fromEntries(l);
     assert.equal(b.total, a.total, JSON.stringify(q)); assert.deepEqual(b.items.map(i => i.id).sort(), a.items.map(i => i.id).sort());
-    assert.deepEqual(by(b.facets.brand), by(a.facets.brand)); assert.deepEqual(by(b.facets.shop), by(a.facets.shop)); assert.deepEqual(b.facets.specs, a.facets.specs);
+    assert.deepEqual(by(b.facets.brand), by(a.facets.brand)); assert.deepEqual(by(b.facets.shop), by(a.facets.shop)); assert.deepEqual(b.facets.specs, a.facets.specs); assert.equal(b.facets.hidden, a.facets.hidden); assert.equal(b.facets.deal, a.facets.deal);
   }
   assert.equal((await engine.call('product', 'p3')).offers.length, 1); assert.deepEqual((await engine.call('many', ['p4', 'gone', 'p1'])).map(p => p.id), ['p4', 'p1']);
   assert.equal((await engine.call('alike', 'p1'))[0].id, 'p6'); await assert.rejects(engine.call('product', 'gone'), { status: 404 });
@@ -114,4 +119,48 @@ test('only main is published, and the test address has no ads', () => {
   assert.match(adsOff(ads), /^  on: false,/m);
   assert.doesNotMatch(adsOff(ads), /^\s*on: true/m);
   assert.throws(() => adsOff('export const ADS = {};'));
+});
+
+test('the extra filters read what shops write', () => {
+  const read = (cat, title, desc = '') => specsOf({ title, desc }, cat), has = (got, want) => { for (const k in want) assert.equal(got[k], want[k], k + ' of ' + JSON.stringify(got)); };
+  has(read('motherboard', 'GIGABYTE B760 DS3H AX LGA1700 ATX Motherboard', 'It has 4 DDR5 DIMM slots supporting up to 256GB. Storage include 2 M.2 slots, 2.5GbE LAN and USB 10Gbps'), { board: 'ATX', ramSlots: '4 slots', m2: '2 slots', maxRam: '256GB', lan: '2.5 Gb' });
+  has(read('motherboard', 'GIGABYTE A620I AX AM5/DDR5/PCIe 4.0/1xM.2 - Mini-ITX'), { board: 'Mini-ITX', m2: '1 slot' }); has(read('motherboard', 'Asus H81M-K Motherboard', 'Memory Slots: 2'), { board: 'Micro-ATX', ramSlots: '2 slots' });
+  has(read('motherboard', 'ASUS Z790', 'PCIe 5.0 M.2 and Gen 4 M.2'), { m2: undefined }); has(read('motherboard', 'ASUS Z790', ('1 x M.2 connector (PCIe) 1 x M.2 connector ' + 'x'.repeat(400)).slice(0, 400)), { m2: undefined }); // cut off: there may be more
+  has(read('cpu', 'Intel Core i5-13400F 10 Cores Tray'), { gen: 'Intel 13th Gen', igpu: 'No, needs a graphics card', cores: '10 cores' }); has(read('cpu', 'AMD Ryzen 7 7800X3D'), { gen: 'Ryzen 7000', igpu: 'Yes' });
+  has(read('ram', 'Corsair Vengeance RGB 32GB (2x16GB) DDR5 6000MHz CL36 White'), { sticks: '2 sticks', latency: 'CL36', finish: 'White' }); has(read('psu', 'Corsair RM850 850W 80+ Gold ATX 3.1 Black'), { atx: 'ATX 3.1', finish: 'Black' });
+  has(read('headset', 'Redragon Gaming Headphones'), { works: undefined }); has(read('keyboard', 'Redragon Mechanical Keyboard Red Switch White'), { switches: 'Red (smooth, quiet)', finish: 'White' });
+});
+test('extra filters have a name and never change which items match', () => {
+  for (const k of Object.keys({ ...FIRST_NAMES, ...MORE_NAMES })) { assert.ok(SPEC_NAMES[k]); assert.ok(!SPEC_MUST_AGREE.includes(k), k); }
+});
+test('a board described by one shop helps the same board elsewhere, unless shops disagree', () => {
+  const board = (t, sp) => ({ t, c: 'motherboard', b: 'MSI', sp: { memory: 'DDR5', ...sp } }), l = [board('MSI PRO B760M-E DDR5', { m2: '1 slot', ramSlots: '2 slots' }), board('MSI B760M-E PRO DDR5 Motherboard', { ramSlots: '4 slots' }), board('MSI PRO B760M-P', {})];
+  shareBoards(l); assert.equal(l[1].sp.m2, '1 slot'); assert.equal(l[1].sp.ramSlots, '4 slots'); assert.equal(l[2].sp.m2, undefined);
+});
+test('best offers are far below similar items in stock', () => {
+  const ram = (id, p, extra = {}) => ({ id, t: 'RAM', c: 'ram', p, s: 1, sp: { capacity: '32GB', memory: 'DDR5', form: 'Desktop' }, o: [{ h: id + '.jo', p, s: true }], ...extra }), shelf = [ram('a', 400), ram('b', 450), ram('c', 480), ram('d', 500), ram('e', 520)];
+  const found = l => markDeals(l).map(p => p.id);
+  assert.deepEqual(found([...shelf, ram('x', 115)]), ['x']); assert.deepEqual(found([...shelf, ram('x', 39)]), [], 'an instalment price'); assert.deepEqual(found([...shelf, ram('x', 115, { s: 0 })]), [], 'out of stock');
+  assert.deepEqual(found([...shelf, ram('x', 115, { sp: { capacity: '16GB', memory: 'DDR5', form: 'Desktop' } })]), [], 'another size'); assert.deepEqual(found([shelf[0], ram('x', 115)]), [], 'too few to compare');
+});
+
+test('every sentence of the site has an Arabic version', () => {
+  const file = f => fs.readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8'), missing = [], need = s => { if (!Object.hasOwn(ar.WORDS, s)) missing.push(s); };
+  for (const f of ['app.js', 'cart.js']) for (const [, s] of file(f).matchAll(/\btr\('((?:[^'\\]|\\.)*)'/g)) need(s.replace(/\\'/g, "'"));
+  const html = file('index.html').replaceAll('&copy;', '©');
+  for (const [, s] of html.matchAll(/<[a-z][^>]*\sdata-t(?=[\s>])[^>]*>([^<]+)</g)) need(s);
+  for (const tag of html.match(/<[^>]+data-t-(?:label|placeholder)[^>]*>/g)) need(tag.match(tag.includes('data-t-label') ? /aria-label="([^"]+)"/ : /\splaceholder="([^"]+)"/)[1]);
+  for (const [, s] of file('app.js').match(/const SORTS = \{(.+)\}/)[1].matchAll(/: '([^']+)'/g)) need(s);
+  for (const g of GROUPS) { need(g.name); for (const [, name] of g.cats) need(name); }
+  for (const s of [...Object.values(SPEC_NAMES), ...THANKS, NOTE]) need(s);
+  assert.deepEqual(missing, []);
+  for (const [en, words] of Object.entries(ar.WORDS)) assert.deepEqual((words.match(/\{\w+\}/g) || []).sort(), (en.replace('{one} JOD each, {all}', '{one} {all}').match(/\{\w+\}/g) || []).sort(), en);
+});
+test('Arabic counts and filter choices read correctly', () => {
+  assert.deepEqual([1, 2, 5, 40, 100, 103].map(n => ar.noun(n, 'shop')), ['متجر واحد', 'متجرين', '5 متاجر', '40 متجراً', '100 متجر', '103 متاجر']);
+  assert.equal(ar.value('ramSlots', '4 slots'), '4 منافذ'); assert.equal(ar.value('fast', 'Up to 35W'), 'حتى 35W'); assert.equal(ar.value('roast', 'Light'), 'فاتح'); assert.equal(ar.value('gpu', 'RTX 5060 Ti'), 'RTX 5060 Ti');
+});
+test('messages are listed from old to new, in both languages', () => {
+  assert.deepEqual(UPDATES.map(u => u.date), UPDATES.map(u => u.date).sort()); assert.equal(new Set(UPDATES.map(u => u.id)).size, UPDATES.length);
+  for (const u of UPDATES) for (const l of ['en', 'ar']) { assert.ok(u[l].title); assert.equal(u[l].text.length, u.en.text.length); assert.equal(u[l].changes?.length, u.en.changes?.length); }
 });

@@ -1,5 +1,5 @@
 // Search, filters and product data, all in the visitor's browser. The files it reads are made by scraper/site.mjs.
-import { ALIASES, MAIN, MINOR, SYN, bins, naturalSort, normalize, tokens } from './words.js';
+import { ALIASES, BY_COUNT, MAIN, MINOR, SYN, bins, naturalSort, normalize, tokens } from './words.js';
 
 export const CHUNK = 64, ID_FILES = 256, WORD_FILES = 400;
 export const bucket = (s, n) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h % n; };
@@ -112,7 +112,7 @@ export class Engine {
   }
 
   async search(params) {
-    const { q = '', cat, group, brand = [], shop = [], min, max, stock, multi, sale, sort = 'best', page = 1, size = 36, specs = {} } = params;
+    const { q = '', cat, group, brand = [], shop = [], min, max, stock, multi, sale, deal, sort = 'best', page = 1, size = 36, specs = {} } = params;
     const [t, { hits, corrected }] = await Promise.all([this.table(), this.match(q)]);
     const numbers = (list, names) => new Set(list.map(v => names.indexOf(v))), checks = [], { condition, ...other } = specs;
     let pool = hits ? [...hits.keys()] : null;
@@ -126,6 +126,7 @@ export class Engine {
     if (stock) checks.push(['stock', n => t.s[n] === '1']);
     if (multi) checks.push(['multi', n => t.count[n] > 1]);
     if (sale) checks.push(['sale', n => t.off[n] > 0]);
+    if (deal) checks.push(['deal', n => t.deal?.[n] > 0]);
     if (condition) { const s = numbers(condition, t.conditions); checks.push(['s.condition', n => s.has(t.k[n])]); }
 
     // Specs are one file per category: read them for the single category on show, or for every category when a spec filter is on.
@@ -136,7 +137,7 @@ export class Engine {
     const spec = n => sp[t.cat[n]]?.[n - t.catRow[t.cat[n]][1]] || {};
     for (const k of Object.keys(other)) { const s = new Set(other[k]); checks.push(['s.' + k, n => s.has(spec(n)[k])]); }
 
-    const facet = { cat: {}, brand: [], shop: [], stock: 0, multi: 0, sale: 0, specs: {} }, out = [], prices = [], bump = (o, k) => { o[k] = (o[k] || 0) + 1; };
+    const facet = { cat: {}, brand: [], shop: [], stock: 0, hidden: 0, multi: 0, sale: 0, deal: 0, specs: {} }, out = [], prices = [], bump = (o, k) => { o[k] = (o[k] || 0) + 1; };
     for (const n of pool) {
       // A filter's own counts ignore that filter, so the other choices stay visible.
       let miss = null, misses = 0; for (const [name, ok] of checks) if (!ok(n)) { miss = name; if (++misses > 1) break; }
@@ -146,8 +147,10 @@ export class Engine {
       if ((all || miss === 'brand') && t.b[n]) bump(facet.brand, t.b[n]);
       if (all || miss === 'shop') for (const h of t.h[n]) bump(facet.shop, h);
       if ((all || miss === 'stock') && t.s[n] === '1') facet.stock++;
+      if (miss === 'stock') facet.hidden++;
       if ((all || miss === 'multi') && t.count[n] > 1) facet.multi++;
       if ((all || miss === 'sale') && t.off[n] > 0) facet.sale++;
+      if ((all || miss === 'deal') && t.deal?.[n] > 0) facet.deal++;
       if ((all || miss === 'price') && t.p[n]) prices.push(t.p[n]);
       if (t.k[n] && (all || miss === 's.condition')) bump(facet.specs.condition ??= {}, t.conditions[t.k[n]]);
       if (wanted.length) { const s = spec(n); for (const k in s) if (all || miss === 's.' + k) bump(facet.specs[k] ??= {}, s[k]); }
@@ -157,17 +160,17 @@ export class Engine {
     out.sort({
       best: hits ? (a, b) => hits.get(b) - hits.get(a) || price(a) - price(b) : (a, b) => t.rank[b] - t.rank[a] || t.f[b] - t.f[a],
       low: (a, b) => price(a) - price(b), high: (a, b) => (t.p[b] || -1) - (t.p[a] || -1), shops: (a, b) => t.count[b] - t.count[a] || price(a) - price(b),
-      gap: (a, b) => gap(b) - gap(a), sale: (a, b) => t.off[b] - t.off[a], new: (a, b) => t.f[b] - t.f[a],
+      gap: (a, b) => gap(b) - gap(a), sale: (a, b) => t.off[b] - t.off[a], deal: (a, b) => (t.deal?.[b] || 0) - (t.deal?.[a] || 0), new: (a, b) => t.f[b] - t.f[a],
     }[sort] || (() => 0)); prices.sort((a, b) => a - b);
     const one = cat?.length === 1 ? cat[0] : Object.keys(facet.cat).length === 1 ? Object.keys(facet.cat)[0] : null;
     const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n), named = (o, names, n) => top(o, n).map(([i, c]) => [names[i], c]);
     const specFacets = Object.keys(this.meta.specs).filter(k => facet.specs[k] && (one || k === 'condition' || specs[k])).map(k => {
       const v = top(facet.specs[k], k === 'cpuModel' || k === 'fits' ? 40 : 24).filter(([x, n]) => n > 1 || out.length < 60 || specs[k]?.includes(x));
-      return { key: k, name: this.meta.specs[k], values: /^(cpu|gpu|type|origin|fits|cpuModel|chip|panel|condition|system|platform|chipset)$/.test(k) ? v : v.sort((a, b) => naturalSort(a[0], b[0])) };
+      return { key: k, name: this.meta.specs[k], values: BY_COUNT.has(k) ? v : v.sort((a, b) => naturalSort(a[0], b[0])) };
     }).filter(f => f.values.length > 1 || specs[f.key]);
     return {
       total: out.length, page, pages: Math.ceil(out.length / size), corrected, items: await this.cards(out.slice((page - 1) * size, page * size)),
-      facets: { cat: top(facet.cat, 200), brand: named(facet.brand, t.brands, 150), shop: named(facet.shop, t.shops, 150), stock: facet.stock, multi: facet.multi, sale: facet.sale, specs: specFacets, price: prices.length ? { min: Math.floor(prices[0]), max: Math.ceil(prices.at(-1)), bins: bins(prices) } : null },
+      facets: { cat: top(facet.cat, 200), brand: named(facet.brand, t.brands, 150), shop: named(facet.shop, t.shops, 150), stock: facet.stock, hidden: facet.hidden, multi: facet.multi, sale: facet.sale, deal: facet.deal, specs: specFacets, price: prices.length ? { min: Math.floor(prices[0]), max: Math.ceil(prices.at(-1)), bins: bins(prices) } : null },
     };
   }
 
@@ -175,8 +178,8 @@ export class Engine {
     const t = await this.table(), { hits } = await this.match(q); if (!hits?.size) return { cats: [], items: [] };
     const list = [...hits].sort((a, b) => b[1] - a[1]), score = {}, total = {}, names = Object.fromEntries(this.meta.groups.flatMap(g => g.cats.map(c => [c.id, c.name])));
     for (const [i, s] of list.slice(0, 400)) score[t.cat[i]] = (score[t.cat[i]] || 0) + s;
-    for (const [i] of list) total[t.cat[i]] = (total[t.cat[i]] || 0) + 1;
-    return { cats: Object.entries(score).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => ({ id: c, name: names[c], n: total[c] })), items: await this.cards(list.slice(0, 6).map(([i]) => i)) };
+    for (const [i] of list) if (t.s[i] === '1') total[t.cat[i]] = (total[t.cat[i]] || 0) + 1;
+    return { cats: Object.entries(score).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => ({ id: c, name: names[c], n: total[c] || 0 })), items: await this.cards(list.slice(0, 6).map(([i]) => i)) };
   }
 
   async find(id) { return (await this.file(`i/${bucket(id, ID_FILES)}.json`))[id]; }

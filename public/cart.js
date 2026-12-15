@@ -1,4 +1,5 @@
 // Turns the cart into a text file or an Excel workbook, in the browser, with no libraries.
+// `tr` translates the fixed words (see lang.js) and `rtl` makes the sheet run from right to left.
 // A line is { title, category, brand, shop, qty, price, stock, url }. price is null when the shop gives none.
 
 /** Only lines that can be bought now, at a known price, count towards the total. */
@@ -10,16 +11,17 @@ const stockName = s => s === 1 ? 'In stock' : s === 0 ? 'Out of stock' : 'Not st
 const money = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const day = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const fileName = (ext, date = new Date()) => `rig-hub-cart-${day(date)}.${ext}`;
-const NOTE = 'Prices can change and do not include delivery. Check the shop before you buy.';
+const english = (s, vars = {}) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+export const NOTE = 'Prices can change and do not include delivery. Check the shop before you buy.';
 
-export function toText(lines, date = new Date()) {
-  const out = ['RIG HUB SHOPPING CART', day(date), ''];
+export function toText(lines, date = new Date(), tr = english) {
+  const out = [tr('RIG HUB SHOPPING CART'), day(date), ''];
   lines.forEach((l, i) => {
-    out.push(`${i + 1}. ${l.title}`, `   Shop: ${l.shop}`, `   Quantity: ${l.qty}`,
-      `   Price: ${l.price == null ? 'On request' : `${money(l.price)} JOD${l.qty > 1 ? ` each, ${money(lineTotal(l))} JOD together` : ''}`}`,
-      `   Stock: ${stockName(l.stock)}${counts(l) ? '' : ' (not in the total)'}`, `   Link: ${l.url}`, '');
+    out.push(`${i + 1}. ${l.title}`, `   ${tr('Shop')}: ${l.shop}`, `   ${tr('Quantity')}: ${l.qty}`,
+      `   ${tr('Price')}: ${l.price == null ? tr('On request') : l.qty > 1 ? tr('{one} JOD each, {all} JOD together', { one: money(l.price), all: money(lineTotal(l)) }) : `${money(l.price)} ${tr('JOD')}`}`,
+      `   ${tr('Stock')}: ${tr(stockName(l.stock))}${counts(l) ? '' : ` ${tr('(not in the total)')}`}`, `   ${tr('Link')}: ${l.url}`, '');
   });
-  out.push(`TOTAL: ${money(cartTotal(lines))} JOD`, '', NOTE, '');
+  out.push(`${tr('TOTAL')}: ${money(cartTotal(lines))} ${tr('JOD')}`, '', tr(NOTE), '');
   return '﻿' + out.join('\r\n'); // the mark makes Arabic names open correctly everywhere
 }
 
@@ -31,16 +33,16 @@ const STYLES = `<styleSheet xmlns="${MAIN}"><fonts count="4"><font><sz val="11"/
 <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
 <cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="4" fontId="2" fillId="3" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`;
 
-export function toXlsx(lines, date = new Date()) {
+export function toXlsx(lines, date = new Date(), tr = english, rtl = false) {
   const text = (ref, v, s = 0) => `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`, num = (ref, v, s = 0, f = '') => `<c r="${ref}" s="${s}">${f ? `<f>${f}</f>` : ''}<v>${v}</v></c>`;
-  const rows = [`<row r="1">${['Item', 'Category', 'Brand', 'Shop', 'Quantity', 'Price (JOD)', 'Total (JOD)', 'Stock', 'Link'].map((h, i) => text('ABCDEFGHI'[i] + 1, h, 1)).join('')}</row>`], links = [];
+  const rows = [`<row r="1">${[tr('Item'), tr('Category'), tr('Brand'), tr('Shop'), tr('Quantity'), tr('Price (JOD)'), tr('Total (JOD)'), tr('Stock'), tr('Link')].map((h, i) => text('ABCDEFGHI'[i] + 1, h, 1)).join('')}</row>`], links = [];
   lines.forEach((l, i) => {
     const r = i + 2, web = /^https?:\/\//i.test(l.url || ''); if (web) links.push([`I${r}`, l.url]);
-    rows.push(`<row r="${r}">${text('A' + r, l.title, 3)}${text('B' + r, l.category)}${text('C' + r, l.brand)}${text('D' + r, l.shop)}${num('E' + r, l.qty)}${l.price == null ? text('F' + r, 'On request') : num('F' + r, l.price, 2)}${counts(l) ? num('G' + r, lineTotal(l), 2, `E${r}*F${r}`) : text('G' + r, 'Not in total')}${text('H' + r, stockName(l.stock))}${web ? text('I' + r, 'Open in shop', 4) : ''}</row>`);
+    rows.push(`<row r="${r}">${text('A' + r, l.title, 3)}${text('B' + r, l.category)}${text('C' + r, l.brand)}${text('D' + r, l.shop)}${num('E' + r, l.qty)}${l.price == null ? text('F' + r, tr('On request')) : num('F' + r, l.price, 2)}${counts(l) ? num('G' + r, lineTotal(l), 2, `E${r}*F${r}`) : text('G' + r, tr('Not in total'))}${text('H' + r, tr(stockName(l.stock)))}${web ? text('I' + r, tr('Open in shop'), 4) : ''}</row>`);
   });
   const last = lines.length + 1, t = last + 1;
-  rows.push(`<row r="${t}">${text('A' + t, 'Total', 5)}${['B', 'C', 'D', 'E', 'F'].map(c => `<c r="${c}${t}" s="5"/>`).join('')}${num('G' + t, cartTotal(lines), 6, `SUM(G2:G${last})`)}</row>`, `<row r="${t + 2}">${text('A' + (t + 2), `Rig Hub, ${day(date)}. ${NOTE}`)}</row>`);
-  const sheet = `<worksheet xmlns="${MAIN}" xmlns:r="${REL}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${[60, 22, 16, 22, 10, 13, 13, 14, 15].map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData>${links.length ? `<hyperlinks>${links.map(([ref], i) => `<hyperlink ref="${ref}" r:id="rId${i + 1}"/>`).join('')}</hyperlinks>` : ''}</worksheet>`;
+  rows.push(`<row r="${t}">${text('A' + t, tr('Total'), 5)}${['B', 'C', 'D', 'E', 'F'].map(c => `<c r="${c}${t}" s="5"/>`).join('')}${num('G' + t, cartTotal(lines), 6, `SUM(G2:G${last})`)}</row>`, `<row r="${t + 2}">${text('A' + (t + 2), `Rig Hub, ${day(date)}. ${tr(NOTE)}`)}</row>`);
+  const sheet = `<worksheet xmlns="${MAIN}" xmlns:r="${REL}"><sheetViews><sheetView${rtl ? ' rightToLeft="1"' : ''} workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${[60, 22, 16, 22, 10, 13, 13, 14, 15].map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData>${links.length ? `<hyperlinks>${links.map(([ref], i) => `<hyperlink ref="${ref}" r:id="rId${i + 1}"/>`).join('')}</hyperlinks>` : ''}</worksheet>`;
   const rels = list => `<Relationships xmlns="${PKG}relationships">${list.join('')}</Relationships>`, type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
   return zip({
     '[Content_Types].xml': `<Types xmlns="${PKG}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${type}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${type}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${type}styles+xml"/></Types>`,

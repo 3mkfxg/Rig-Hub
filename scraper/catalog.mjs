@@ -4,7 +4,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { loadSites } from './sites.mjs';
-import { classify, brandOf, specsOf, sanePrice } from './classify.mjs';
+import { SHOWN, classify, brandOf, specsOf, sanePrice } from './classify.mjs';
+import { shareBoards } from './more-specs.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(ROOT, 'data', 'raw');
@@ -39,7 +40,7 @@ function signature(x) {
   x.tok = tok; x.codes = codes; x.variants = variants; x.nums = nums;
 }
 
-const SPEC_MUST_AGREE = ['cpu', 'cpuModel', 'gpu', 'ram', 'storage', 'size', 'capacity', 'vram', 'memory', 'speed', 'watts', 'condition', 'weight', 'platform', 'system', 'type', 'connection', 'refresh', 'length', 'chipset', 'fits', 'original', 'ports', 'radiator', 'resolution'];
+export const SPEC_MUST_AGREE = ['cpu', 'cpuModel', 'gpu', 'ram', 'storage', 'size', 'capacity', 'vram', 'memory', 'speed', 'watts', 'condition', 'weight', 'platform', 'system', 'type', 'connection', 'refresh', 'length', 'chipset', 'fits', 'original', 'ports', 'radiator', 'resolution'];
 const same = (a, b) => { if (a.size !== b.size) return false; for (const v of a) if (!b.has(v)) return false; return true; };
 
 function conflict(a, b) {
@@ -125,7 +126,7 @@ export function buildCatalog() {
       let price = site.host === 'action.jo' && i.stock === false ? null : i.price ? i.price * rate : null;
       price = sanePrice(cat, price); if (price) price = Math.round(price * 1000) / 1000;
       const was = price && i.was && i.was * rate > price && i.was * rate < price * 4 ? Math.round(i.was * rate * 1000) / 1000 : null;
-      const x = { title: i.title, desc: i.desc, sku: i.sku, gtin: /^\d{8,14}$/.test(i.gtin || '') ? i.gtin : null, url, host: site.host, cat, price, was, stock: i.stock ?? null, image: usual[i.image] > 15 ? null : i.image, t: i.t, first: i.first, prev: i.changed > Date.now() - 30 * 864e5 ? sanePrice(cat, i.prev) : null, changed: i.changed };
+      const x = { title: i.title, desc: i.desc?.slice(0, SHOWN), sku: i.sku, gtin: /^\d{8,14}$/.test(i.gtin || '') ? i.gtin : null, url, host: site.host, cat, price, was, stock: i.stock ?? null, image: usual[i.image] > 15 ? null : i.image, t: i.t, first: i.first, prev: i.changed > Date.now() - 30 * 864e5 ? sanePrice(cat, i.prev) : null, changed: i.changed };
       x.brand = brandOf(i, cat, site.host); x.sp = specsOf(i, cat); signature(x); items.push(x); kept++;
     }
     shops.push({ host: site.host, name: site.name, url: site.origin, status: s.status || 'pending', why: s.why, checked: s.checked, found: Object.keys(s.items).length, listed: items.length - before, known: s.known });
@@ -137,6 +138,7 @@ export function buildCatalog() {
     const names = [...g].sort((a, b) => arabic(a.title) - arabic(b.title) || Math.abs(a.title.length - 75) - Math.abs(b.title.length - 75));
     const best = offers[0], live = offers.filter(o => o.price && o.stock !== false), sp = {};
     for (const x of names) for (const [k, v] of Object.entries(x.sp)) sp[k] ??= v;
+    if (names.some(x => x.sp.finish && x.sp.finish !== sp.finish)) delete sp.finish; // sold in several colours
     const prices = (live.length ? live : offers).map(o => o.price).filter(Boolean);
     return {
       id: idFor(g.map(x => x.url).sort()[0]), t: names[0].title, c: g[0].cat, b: g.find(x => x.brand)?.brand, p: prices.length ? Math.min(...prices) : null, m: prices.length ? Math.max(...prices) : null,
@@ -145,6 +147,7 @@ export function buildCatalog() {
       o: offers.map(o => ({ h: o.host, u: o.url, t: o.title !== names[0].title ? o.title : undefined, p: o.price ?? undefined, w: o.was ?? undefined, s: o.stock ?? undefined, at: o.t, v: o.prev ?? undefined, vc: o.prev ? o.changed : undefined })),
     };
   });
+  shareBoards(products);
   const stats = { offers: items.length, products: products.length, compared: products.filter(p => p.o.length > 1).length, shops: shops.filter(s => s.listed).length };
   fs.mkdirSync(path.dirname(CATALOG), { recursive: true });
   fs.writeFileSync(CATALOG + '.tmp', JSON.stringify({ built: Date.now(), stats, shops, products })); fs.renameSync(CATALOG + '.tmp', CATALOG);

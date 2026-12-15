@@ -18,7 +18,7 @@ It stops without publishing if you are not on the `main` branch or if a test fai
 npm run preview-site
 ```
 
-This puts a copy at https://test.righub.pages.dev with ads off and leaves the real website alone. Anyone with the address can open it. It shows the same nightly prices as the real website, so check changes to `scraper/` on this computer instead.
+This puts a copy at https://test.righub.pages.dev with ads off and leaves the real website alone. Anyone with the address can open it. It shows the prices saved on this computer, which can be older than the real website's, so new filters and offers can be tried there too.
 
 To rehearse either command without uploading, add `-- --dry-run`.
 

@@ -34,3 +34,6 @@ export const MINOR = new Set(['phone-case', 'phone-part', 'watch-strap', 'laptop
 export const naturalSort = (a, b) => { const x = parseFloat(String(a).replace(/[^\d.]/g, '')), y = parseFloat(String(b).replace(/[^\d.]/g, '')); const u = s => /TB|kg/.test(s) ? 1000 : 1; return Number.isFinite(x) && Number.isFinite(y) && (x * u(a) !== y * u(b)) ? x * u(a) - y * u(b) : String(a).localeCompare(String(b)); };
 
 export const bins = sorted => { const hi = sorted[Math.floor(sorted.length * 0.97)], lo = sorted[0], n = 24, out = Array(n).fill(0); if (hi <= lo) return []; for (const p of sorted) out[Math.min(n - 1, Math.floor((p - lo) / (hi - lo) * n))]++; return out; };
+
+/** Filters that list the most common choice first. The others (sizes, speeds...) go from small to big. */
+export const BY_COUNT = new Set('cpu gpu type origin fits cpuModel chip panel condition system platform chipset kind maker use board wlan igpu fits4 tower works os tvos keys material plug genre region finish tint milk burr blend process flavour ends switches lensFor place speaks feed shape drive psuSize out gen'.split(' '));
