@@ -41,6 +41,8 @@ Add to cart keeps up to 60 items, with quantities, in the visitor's own browser.
 | `npm run scrape -- --minutes 20` | Limits the time per shop. The next run continues where it stopped |
 | `npm run build` | Rebuilds categories, matches and the finished website in `dist/` without visiting the shops |
 | `npm test` | Runs the tests |
+| `npm run preview-site` | Puts a test copy online at a separate address, with ads off |
+| `npm run publish-site` | Publishes the real website, only from `main` and only if the tests pass |
 
 Do not run `npm run scrape` while an automatic update is running.
 
@@ -63,6 +65,7 @@ Add its address to `urls.txt` and run `npm run scrape -- --only its-address.com`
 | `scraper/classify.mjs` | Categories, brands and the specs used as filters |
 | `scraper/catalog.mjs` | Groups the same product across shops, writes `data/catalog.json` |
 | `scraper/site.mjs` | Cuts the catalog into small files and writes the finished website to `dist/` |
+| `scraper/publish.mjs` | Puts the real website or the test copy online |
 | `scraper/nightly.mjs` | Checks and midnight timing for the online refresh |
 | `public/` | The pages |
 | `public/engine.js` | Search and filters, running in the visitor's browser |

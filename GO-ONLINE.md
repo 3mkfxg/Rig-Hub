@@ -11,6 +11,17 @@ After editing anything in `public/`, publish it from this computer:
 npm run publish-site
 ```
 
+It stops without publishing if you are not on the `main` branch or if a test fails.
+
+## Try changes online first
+```powershell
+npm run preview-site
+```
+
+This puts a copy at https://test.righub.pages.dev with ads off and leaves the real website alone. Anyone with the address can open it. It shows the same nightly prices as the real website, so check changes to `scraper/` on this computer instead.
+
+To rehearse either command without uploading, add `-- --dry-run`.
+
 ## Refresh now
 On GitHub, open **Actions > Refresh prices > Run workflow** and tick "Publish as soon as it is ready".
 

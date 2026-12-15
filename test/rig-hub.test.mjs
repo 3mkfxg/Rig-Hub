@@ -9,6 +9,8 @@ import { cartTotal, toText, toXlsx } from '../public/cart.js';
 import { siteFiles } from '../scraper/site.mjs';
 import { Engine } from '../public/engine.js';
 import { isDue, looksRight, nextMidnight, waitFor } from '../scraper/nightly.mjs';
+import fs from 'node:fs';
+import { adsOff, branchProblem } from '../scraper/publish.mjs';
 
 test('items land in the right category', () => {
   const cases = {
@@ -103,4 +105,13 @@ test('the nightly refresh publishes at 12 AM in Jordan', () => {
   const at = (d, h, m = 0) => Date.UTC(2026, 11, d, h - 3, m);
   assert.equal(nextMidnight(at(13, 22)), at(14, 0)); assert.equal(waitFor(at(13, 23, 20)), 40 * 6e4); assert.equal(waitFor(at(14, 6)), 0, 'a late run publishes at once');
   assert.equal(isDue(at(12, 23, 20), at(13, 22)), true); assert.equal(isDue(at(13, 23, 20), at(13, 23, 59)), false); assert.equal(looksRight(70, 100), false); assert.equal(looksRight(95, 100), true);
+});
+
+test('only main is published, and the test address has no ads', () => {
+  assert.equal(branchProblem('main'), '');
+  for (const b of ['test', '', undefined]) assert.match(branchProblem(b), /only published from "main"/);
+  const ads = fs.readFileSync(new URL('../public/ads.js', import.meta.url), 'utf8');
+  assert.match(adsOff(ads), /^  on: false,/m);
+  assert.doesNotMatch(adsOff(ads), /^\s*on: true/m);
+  assert.throws(() => adsOff('export const ADS = {};'));
 });
