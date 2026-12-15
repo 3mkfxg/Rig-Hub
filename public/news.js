@@ -1,7 +1,7 @@
 // The messages on the Updates page, oldest first. Add a new one at the end, in English (en) and Arabic (ar).
+// Each visitor also sees the newest one once, in a pop-up.
 //   id     never change it after publishing: browsers use it to remember what was seen or made small
 //   date   year-month-day. The page shows it as day/month/year
-//   popup  true: each visitor also sees it once in a pop-up. Only the last one with popup is used
 //   needs  the pop-up waits until the price data has this filter. The Updates page shows the message at once
 export const INSTAGRAM = 'https://www.instagram.com/rig_hub_3mk_f_x_g/'; // where the Reply button goes
 
@@ -24,7 +24,7 @@ export const UPDATES = [
     },
   },
   {
-    id: '2026-12-best-offers', date: '2026-12-15', popup: true, needs: 'board',
+    id: '2026-12-best-offers', date: '2026-12-15', needs: 'board',
     en: {
       title: 'Update 1 message from the dev 3MK F X G',
       text: ['Hello! Here is what is new on Rig Hub:'],
@@ -54,9 +54,30 @@ export const UPDATES = [
       bye: 'شكراً لاستخدامك <bdi>Rig Hub</bdi>. تجميعة موفقة! 🤎',
     },
   },
+  {
+    id: '2026-12-share-cart', date: '2026-12-15',
+    en: {
+      title: 'Update 2 message from the dev 3MK F X G',
+      text: ['Hello again! Here is what is new on Rig Hub:'],
+      changes: [
+        ['Share your cart with a QR code', 'Open your cart and press "Share with a QR code". Anyone who scans it sees your list on Rig Hub.'],
+        ['Add a shared list to your cart', 'When someone shares a list with you, one button adds everything in it to your own cart.'],
+      ],
+      bye: 'Thank you for using Rig Hub. Happy sharing! 🤎',
+    },
+    ar: {
+      title: 'رسالة التحديث 2 من المطوّر <bdi>3MK F X G</bdi>',
+      text: ['أهلاً من جديد! هذا هو الجديد في <bdi>Rig Hub</bdi>:'],
+      changes: [
+        ['شارك سلتك برمز <bdi>QR</bdi>', 'افتح سلتك واضغط "شارك برمز <bdi>QR</bdi>". كل من يمسح الرمز يرى قائمتك على <bdi>Rig Hub</bdi>.'],
+        ['أضف قائمة مشتركة إلى سلتك', 'عندما يشاركك أحدهم قائمة، يمكنك إضافة كل ما فيها إلى سلتك بضغطة واحدة.'],
+      ],
+      bye: 'شكراً لاستخدامك <bdi>Rig Hub</bdi>. مشاركة موفقة! 🤎',
+    },
+  },
 ];
-/** The pop-up message, or undefined when there is none. */
-export const NEWS = UPDATES.filter(u => u.popup).at(-1);
+/** The pop-up message: always the newest one. */
+export const NEWS = UPDATES.at(-1);
 
 // The heart beside the name shows one of these at random when ads are allowed. The Arabic is in ar.js.
 export const THANKS = [

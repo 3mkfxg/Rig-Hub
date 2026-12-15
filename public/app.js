@@ -3,6 +3,8 @@ import { Engine } from './engine.js';
 import { count, lang, plural, setLang, tr, value } from './lang.js';
 import { INSTAGRAM, NEWS, THANKS, UPDATES } from './news.js';
 import { cartTotal, counts, fileName, lineTotal, toText, toXlsx } from './cart.js';
+import { LIST_MAX, addList, readList, shareLink } from './share.js';
+import { qr } from './qr.js';
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const link = u => /^https?:\/\//i.test(u || '') ? esc(u) : '#';
@@ -134,7 +136,7 @@ function news() {
   fillNews();
   $('#news').showModal();
 }
-for (const id of ['#news', '#love']) $(id).addEventListener('click', e => { // Close, or a click on the dimmed backdrop outside the box
+for (const id of ['#news', '#love', '#share']) $(id).addEventListener('click', e => { // Close, or a click on the dimmed backdrop outside the box
   const d = e.currentTarget, r = d.getBoundingClientRect();
   const outside = e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
   if (outside || e.target.matches('[data-close-love]')) d.close();
@@ -221,29 +223,75 @@ async function product(id) {
     ${adSlot()}<section class="sec" id="alike" data-id="${esc(id)}" style="padding-inline:0" hidden></section></div>`;
 }
 
-const CART_MAX = 60; let cartItems = [];
-const cartLines = () => cartItems.map(p => ({ id: p.id, image: p.image, title: p.title, category: catName(p.cat), brand: p.brand || '', shop: shopName(p.shop), qty: inCart(p.id)?.n || 1, price: p.price ?? null, stock: p.stock, url: p.url }));
+const CART_MAX = LIST_MAX; let cartItems = [];
+const linesOf = (items, qty) => items.map(p => ({ id: p.id, image: p.image, title: p.title, category: catName(p.cat), brand: p.brand || '', shop: shopName(p.shop), qty: qty(p.id), price: p.price ?? null, stock: p.stock, url: p.url }));
+const cartLines = () => linesOf(cartItems, id => inCart(id)?.n || 1);
+const what = l => `<div class="what"><a href="/p/${l.id}" dir="auto"><strong>${esc(l.title)}</strong></a><span class="meta">${tr('{price} at {shop}', { price: l.price == null ? tr('Price on request') : cash(l.price), shop: `<a href="${link(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.shop)}</a>` })}${l.stock === 1 ? '' : ' &middot; ' + stockText(l.stock)}</span></div>`;
+const sum = l => `<div class="sum">${counts(l) ? price(lineTotal(l)) : `<span class="meta">${tr('Not in total')}</span>`}</div>`;
+function totals(lines) {
+  const off = lines.filter(l => !counts(l)).length, shops = new Set(lines.filter(counts).map(l => l.shop)).size;
+  return `<h2>${tr('Total')}</h2>${price(cartTotal(lines), 'price big-sum')}<p class="meta">${shops ? `${tr('From {shops}.', { shops: plural(shops, 'shop') })} ` : ''}${tr('Delivery is not included.')}${off ? ` ${off === 1 ? tr('1 item without a price or stock is not counted.') : tr('{n} items without a price or stock are not counted.', { n: off })}` : ''}</p>`;
+}
 async function cartPage() {
   titled(tr('Cart')); cartItems = cart.length ? await api('many', cart.map(c => c.id)) : [];
   return `<div class="wrap page" id="cart">${cartHtml()}</div>${cartItems.length ? adSlot('short') : ''}`; // outside #cart, so changing a quantity does not reload the ad
 }
 function cartHtml() {
   cartItems = cartItems.filter(p => inCart(p.id));
-  const lines = cartLines(), gone = cart.length - lines.length, off = lines.filter(l => !counts(l)).length, shops = new Set(lines.filter(counts).map(l => l.shop)).size;
+  const lines = cartLines(), gone = cart.length - lines.length;
   const note = gone ? `<p class="meta">${gone === 1 ? tr('1 item in your cart is no longer sold by any shop.') : tr('{n} items in your cart are no longer sold by any shop.', { n: gone })} <button class="plain" data-prune type="button">${gone === 1 ? tr('Remove it') : tr('Remove them')}</button></p>` : '';
   if (!lines.length) return `<h1>${tr('Shopping cart')}</h1>${note}<div class="empty"><h2>${tr('Your cart is empty')}</h2><p>${tr('Press Add to cart on any item. You can then download your list as an Excel or text file.')}</p><a class="btn go" href="/">${tr('Find something')}</a></div>`;
-  return `<h1>${tr('Shopping cart')}</h1><p>${tr('Each item uses its best price today. Kept in this browser.')}</p>${note}<div class="cart"><ul>${lines.map(l => `<li>${pic(l)}
-      <div class="what"><a href="/p/${l.id}" dir="auto"><strong>${esc(l.title)}</strong></a><span class="meta">${tr('{price} at {shop}', { price: l.price == null ? tr('Price on request') : cash(l.price), shop: `<a href="${link(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.shop)}</a>` })}${l.stock === 1 ? '' : ' &middot; ' + stockText(l.stock)}</span></div>
+  return `<h1>${tr('Shopping cart')}</h1><p>${tr('Each item uses its best price today. Kept in this browser.')}</p>${note}<div class="cart"><ul>${lines.map(l => `<li>${pic(l)}${what(l)}
       <div class="qty" role="group" aria-label="${tr('Quantity')}"><button type="button" data-less="${l.id}" aria-label="${tr('One less')}" ${l.qty < 2 ? 'disabled' : ''}>&minus;</button><span>${l.qty}</span><button type="button" data-more="${l.id}" aria-label="${tr('One more')}" ${l.qty > 98 ? 'disabled' : ''}>+</button></div>
-      <div class="sum">${counts(l) ? price(lineTotal(l)) : `<span class="meta">${tr('Not in total')}</span>`}</div><button class="plain" type="button" data-cart="${l.id}" data-drop aria-label="${tr('Remove {item}', { item: esc(l.title) })}">${tr('Remove')}</button></li>`).join('')}</ul>
-    <aside aria-label="${tr('Cart total')}"><h2>${tr('Total')}</h2>${price(cartTotal(lines), 'price big-sum')}<p class="meta">${shops ? `${tr('From {shops}.', { shops: plural(shops, 'shop') })} ` : ''}${tr('Delivery is not included.')}${off ? ` ${off === 1 ? tr('1 item without a price or stock is not counted.') : tr('{n} items without a price or stock are not counted.', { n: off })}` : ''}</p>
-      <button class="btn go" type="button" data-file="xlsx">${tr('Download Excel (.xlsx)')}</button><button class="btn" type="button" data-file="txt">${tr('Download text (.txt)')}</button><button class="plain" type="button" data-empty>${tr('Empty cart')}</button></aside></div>`;
+      ${sum(l)}<button class="plain" type="button" data-cart="${l.id}" data-drop aria-label="${tr('Remove {item}', { item: esc(l.title) })}">${tr('Remove')}</button></li>`).join('')}</ul>
+    <aside aria-label="${tr('Cart total')}">${totals(lines)}
+      <button class="btn" type="button" data-share>${tr('Share with a QR code')}</button><button class="btn go" type="button" data-file="xlsx">${tr('Download Excel (.xlsx)')}</button><button class="btn" type="button" data-file="txt">${tr('Download text (.txt)')}</button><button class="plain" type="button" data-empty>${tr('Empty cart')}</button></aside></div>`;
 }
 function setCart(next) { cart = next; store.set('cart', cart); sync(); const el = $('#cart'); if (el) el.innerHTML = cartHtml(); }
+
+// ---------------------------------------------------------------- sharing a cart with a QR code, and the page it opens
+const sharedList = () => readList(location.hash);
+async function listPage() {
+  const shared = sharedList();
+  titled(tr('Shared list')); const items = shared.length ? await api('many', shared.map(c => c.id)) : [], gone = shared.length - items.length;
+  const note = gone ? `<p class="meta">${gone === 1 ? tr('1 item in this list is no longer sold by any shop.') : tr('{n} items in this list are no longer sold by any shop.', { n: gone })}</p>` : '';
+  if (!items.length) return `<div class="wrap page"><h1>${tr('Shared list')}</h1>${note}<div class="empty"><h2>${tr('There is nothing in this list')}</h2>${gone ? '' : `<p>${tr('The link may be incomplete. Ask for it again, or scan the QR code once more.')}</p>`}<a class="btn go" href="/">${tr('Find something')}</a></div></div>`;
+  const lines = linesOf(items, id => shared.find(c => c.id === id).n);
+  return `<div class="wrap page"><h1>${tr('Shared list')}</h1><p>${tr('Someone shared this list with you. Each item uses its best price today.')}</p>${note}<div class="cart"><ul>${lines.map(l => `<li>${pic(l)}${what(l)}
+      <span class="times"><span class="sr">${tr('Quantity')}</span> <bdi dir="ltr">&times;${l.qty}</bdi></span>${sum(l)}<button class="btn" type="button" data-cart="${l.id}" data-n="${l.qty}" aria-pressed="${!!inCart(l.id)}">${inCart(l.id) ? tr('In cart') : tr('Add to cart')}</button></li>`).join('')}</ul>
+    <aside aria-label="${tr('Cart total')}">${totals(lines)}<button class="btn go" type="button" data-take="${items.map(i => i.id).join(' ')}">${tr('Add all to my cart')}</button><p class="meta" id="took" role="status" hidden></p></aside></div></div>`;
+}
+function take(ids) {
+  const r = addList(cart, sharedList().filter(c => ids.includes(c.id))); setCart(r.cart); if (!r.left) return go('/cart');
+  const p = $('#took'); p.hidden = false; p.textContent = tr('Your cart is full. It holds {n} items, and {left} of these did not fit.', { n: CART_MAX, left: r.left }); say(p.textContent);
+}
+/** The code as a picture: whole pixels, with the white border that scanners need. */
+function drawCode(text) {
+  const grid = qr(text), n = grid.length + 8, dot = Math.max(4, Math.ceil(900 / n)), c = document.createElement('canvas'), x = c.getContext('2d');
+  c.width = c.height = n * dot; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.width); x.fillStyle = '#000';
+  grid.forEach((row, j) => row.forEach((on, i) => { if (on) x.fillRect((i + 4) * dot, (j + 4) * dot, dot, dot); }));
+  c.setAttribute('role', 'img'); c.setAttribute('aria-label', tr('QR code of your cart')); return c;
+}
+let shareUrl = '', sharePic = null;
+function openShare() {
+  const d = $('#share'), lines = cartLines(); shareUrl = shareLink(location.origin, lines.map(l => ({ id: l.id, n: l.qty }))); sharePic = null;
+  const code = drawCode(shareUrl);
+  d.innerHTML = `<h2 id="share-title" tabindex="-1" autofocus>${tr('Share your cart')}</h2><div class="code"></div><p>${tr('Scan this with a phone camera to open your list on Rig Hub. It shows your cart as it is now, so make a new code if you change it.')}</p>
+    <div class="two"><button class="btn go" type="button" data-send hidden>${tr('Send')}</button><button class="btn" type="button" data-savecode>${tr('Save picture')}</button><button class="btn" type="button" data-copy>${tr('Copy link')}</button></div><p class="meta" id="shared-note" role="status"></p><button class="plain" type="button" data-close-love>${tr('Close')}</button>`;
+  $('.code', d).append(code); d.showModal();
+  code.toBlob(b => { if (!b) return; sharePic = new File([b], 'rig-hub-cart.png', { type: 'image/png' }); $('[data-send]', d).hidden = !navigator.canShare?.({ files: [sharePic] }); });
+}
+async function shareBy(how) {
+  const note = t => { $('#shared-note').textContent = t; };
+  if (how === 'copy') { try { await navigator.clipboard.writeText(shareUrl); note(tr('Link copied.')); } catch { note(shareUrl); } } // no clipboard on plain http: show the link so it can be copied by hand
+  else if (!sharePic) return;
+  else if (how === 'send') { try { await navigator.share({ files: [sharePic], title: 'Rig Hub', text: shareUrl }); } catch { /* closed without sending */ } }
+  else { saveFile(sharePic, sharePic.name); note(tr('Picture saved.')); }
+}
+function saveFile(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); }
 function download(kind) {
-  const lines = cartLines(), xlsx = kind === 'xlsx', a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([(xlsx ? toXlsx : toText)(lines, new Date(), tr, lang() === 'ar')], { type: xlsx ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/plain;charset=utf-8' }));
-  a.download = fileName(kind); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); say(tr('Your list was downloaded.'));
+  const lines = cartLines(), xlsx = kind === 'xlsx';
+  saveFile(new Blob([(xlsx ? toXlsx : toText)(lines, new Date(), tr, lang() === 'ar')], { type: xlsx ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/plain;charset=utf-8' }), fileName(kind)); say(tr('Your list was downloaded.'));
 }
 async function comparePage() {
   titled(tr('Compare')); const items = compare.length ? await api('many', compare) : [];
@@ -257,6 +305,7 @@ function privacyPage() {
   titled(tr('Privacy'));
   return `<div class="wrap page text"><h1>${tr('Privacy')}</h1><p>${tr('Rig Hub has no accounts and does not ask for your name, email or phone number.')}</p>
     <h2>${tr('Kept in your browser')}</h2><p>${tr('Your cart, your compare list, your language and which messages you have seen or made small are saved only on your own device. Clearing your browser data removes them.')}</p>
+    <h2>${tr('Sharing your cart')}</h2><p>${tr('Your cart leaves your device only if you share it. The QR code and the link hold the items and quantities themselves, so anyone who has either one can see that list. Rig Hub does not keep a copy.')}</p>
     <h2>${tr('Searches')}</h2><p>${tr('Searching happens inside your browser. What you type is not sent to Rig Hub.')}</p>
     <h2>${tr('Other companies')}</h2><p>${tr('The company that hosts this site sees basic visit details, such as your IP address, to deliver pages and stop abuse. Product pictures load from the shops\' own websites and fonts load from Google, so they also see your IP address.')}</p>
     ${ADS.on ? `<h2>${tr('Ads')}</h2><p>${tr('Ads help keep Rig Hub free. They are labelled "Ad" and come from an ad company that can see your IP address and browser type and may use cookies or similar technology to choose and count ads. Ads have no effect on prices or on the order of results.')}</p>` : `<h2>${tr('Ads')}</h2><p>${tr('Rig Hub does not show ads right now. This page will say so before that changes.')}</p>`}
@@ -288,7 +337,7 @@ async function render({ keep = false } = {}) {
   $('#q').value = params.get('q') || ''; closeMenus(); main.setAttribute('aria-busy', 'true');
   let html;
   try {
-    html = path === '/' ? await home() : /^\/(c|g)\/[\w-]+$/.test(path) || path === '/search' ? await results(path, params) : /^\/p\/\w+$/.test(path) ? await product(path.slice(3)) : path === '/cart' || path === '/saved' ? await cartPage() : path === '/compare' ? await comparePage() : path === '/updates' ? updatesPage() : path === '/privacy' ? privacyPage() : path === '/terms' ? termsPage() : missing();
+    html = path === '/' ? await home() : /^\/(c|g)\/[\w-]+$/.test(path) || path === '/search' ? await results(path, params) : /^\/p\/\w+$/.test(path) ? await product(path.slice(3)) : path === '/cart' || path === '/saved' ? await cartPage() : path === '/list' ? await listPage() : path === '/compare' ? await comparePage() : path === '/updates' ? updatesPage() : path === '/privacy' ? privacyPage() : path === '/terms' ? termsPage() : missing();
   } catch (e) { html = e.status === 404 ? missing() : `<div class="wrap page"><div class="empty"><h2>${tr('Could not load this page')}</h2><p>${tr('The prices did not load. Check your internet connection, then try again.')}</p><button class="btn go" data-retry>${tr('Try again')}</button></div></div>`; }
   if (me !== seq) return;
   main.innerHTML = html; main.removeAttribute('aria-busy');
@@ -299,19 +348,25 @@ async function render({ keep = false } = {}) {
 let first = true;
 function go(url, opt = {}) { history.replaceState({ ...history.state, y: scrollY }, ''); history.pushState({}, '', url); return render(opt); }
 const filter = change => go(at(location.pathname, new URLSearchParams(location.search), { page: null, ...change }), { keep: true });
-addEventListener('popstate', () => render());
+addEventListener('popstate', () => { $('#share').close(); render(); });
 
 document.addEventListener('click', e => {
+  if (e.target.closest('a.skip')) { e.preventDefault(); return main.focus(); } // the address stays, because a shared list is kept in its # part
   const a = e.target.closest('a[href^="/"]');
   if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.button && !a.target) { e.preventDefault(); return go(a.getAttribute('href')); }
   const b = e.target.closest('button'); if (!b) { if (!e.target.closest('#menu, #search')) closeMenus(); return; }
   const d = b.dataset;
   if (d.cart) {
     if (!inCart(d.cart) && cart.length >= CART_MAX) { b.textContent = tr('Cart is full'); return say(tr('The cart holds {n} items. Remove one first.', { n: CART_MAX })); }
-    const had = inCart(d.cart); setCart(had ? cart.filter(c => c.id !== d.cart) : [...cart, { id: d.cart, n: 1 }]); say(had ? tr('Removed from cart.') : tr('Added to cart.'));
+    const had = inCart(d.cart); setCart(had ? cart.filter(c => c.id !== d.cart) : [...cart, { id: d.cart, n: Number(d.n) || 1 }]); say(had ? tr('Removed from cart.') : tr('Added to cart.'));
   }
   else if (d.less || d.more) { const id = d.less || d.more, step = d.less ? -1 : 1; setCart(cart.map(c => c.id === id ? { ...c, n: Math.min(99, Math.max(1, c.n + step)) } : c)); const again = $(`[data-${d.less ? 'less' : 'more'}="${id}"]`); (again?.disabled ? $('button:not(:disabled)', again.parentElement) : again)?.focus(); say(`${tr('Quantity')} ${inCart(id).n}`); }
   else if (d.file) download(d.file);
+  else if ('share' in d) openShare();
+  else if ('send' in d) shareBy('send');
+  else if ('savecode' in d) shareBy('save');
+  else if ('copy' in d) shareBy('copy');
+  else if (d.take) take(d.take.split(' '));
   else if ('prune' in d) setCart(cart.filter(c => cartItems.some(p => p.id === c.id)));
   else if ('empty' in d) { if (confirm(tr('Remove everything from your cart?'))) setCart([]); }
   else if (d.cmp) { if (!compare.includes(d.cmp) && compare.length >= 4) return say(tr('You can compare four items at a time. Remove one first.')), tray(tr('Four at a time. Remove one first.')); compare = compare.includes(d.cmp) ? compare.filter(x => x !== d.cmp) : [...compare, d.cmp]; store.set('compare', compare); sync(); if (location.pathname === '/compare') render(); }

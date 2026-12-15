@@ -182,7 +182,7 @@ export class Engine {
     return { cats: Object.entries(score).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => ({ id: c, name: names[c], n: total[c] || 0 })), items: await this.cards(list.slice(0, 6).map(([i]) => i)) };
   }
 
-  async find(id) { return (await this.file(`i/${bucket(id, ID_FILES)}.json`))[id]; }
+  async find(id) { const ids = await this.file(`i/${bucket(id, ID_FILES)}.json`); return Object.hasOwn(ids, id) ? ids[id] : undefined; }
   async product(id) {
     const n = await this.find(id); if (n == null) throw notFound();
     const [[c], d] = await Promise.all([this.cards([n]), this.file(`d/${Math.floor(n / CHUNK)}.json`)]);

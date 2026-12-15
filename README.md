@@ -31,6 +31,8 @@ Double-click `Start Rig Hub on network.bat` instead. The window shows an address
 
 Add to cart keeps up to 60 items, with quantities, in the visitor's own browser. The cart page downloads the list as an Excel (`.xlsx`) or text (`.txt`) file. Each item uses its best price, and items that are out of stock or have no price are left out of the total. The files are made in `public/cart.js`.
 
+**Share with a QR code** on the cart page makes a code and a link that open the same list on another device, at `/list`. The list is inside the link itself, so nothing is stored online. The code uses the address the site is open at: one made on `localhost` only works on this computer. The code is made in `public/qr.js` and the link in `public/share.js`.
+
 ## Commands
 
 | Command | What it does |

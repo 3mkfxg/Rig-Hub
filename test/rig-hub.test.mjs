@@ -9,8 +9,10 @@ import { parseRobots } from '../scraper/http.mjs';
 import { oneLanguage } from '../scraper/scrape.mjs';
 import { Index } from '../lib/search.mjs';
 import { NOTE, cartTotal, toText, toXlsx } from '../public/cart.js';
+import { addList, readList, shareLink } from '../public/share.js';
+import { qr } from '../public/qr.js';
 import * as ar from '../public/ar.js';
-import { THANKS, UPDATES } from '../public/news.js';
+import { NEWS, THANKS, UPDATES } from '../public/news.js';
 import { siteFiles } from '../scraper/site.mjs';
 import { Engine } from '../public/engine.js';
 import { isDue, looksRight, nextMidnight, waitFor } from '../scraper/nightly.mjs';
@@ -98,7 +100,7 @@ test('the browser search gives the same results as the full search', async () =>
     assert.equal(b.total, a.total, JSON.stringify(q)); assert.deepEqual(b.items.map(i => i.id).sort(), a.items.map(i => i.id).sort());
     assert.deepEqual(by(b.facets.brand), by(a.facets.brand)); assert.deepEqual(by(b.facets.shop), by(a.facets.shop)); assert.deepEqual(b.facets.specs, a.facets.specs); assert.equal(b.facets.hidden, a.facets.hidden); assert.equal(b.facets.deal, a.facets.deal);
   }
-  assert.equal((await engine.call('product', 'p3')).offers.length, 1); assert.deepEqual((await engine.call('many', ['p4', 'gone', 'p1'])).map(p => p.id), ['p4', 'p1']);
+  assert.equal((await engine.call('product', 'p3')).offers.length, 1); assert.deepEqual((await engine.call('many', ['p4', 'gone', 'constructor', 'p1'])).map(p => p.id), ['p4', 'p1']);
   assert.equal((await engine.call('alike', 'p1'))[0].id, 'p6'); await assert.rejects(engine.call('product', 'gone'), { status: 404 });
 });
 test('an open page moves to the new prices when the old files are removed', async () => {
@@ -144,6 +146,19 @@ test('best offers are far below similar items in stock', () => {
   assert.deepEqual(found([...shelf, ram('x', 115, { sp: { capacity: '16GB', memory: 'DDR5', form: 'Desktop' } })]), [], 'another size'); assert.deepEqual(found([shelf[0], ram('x', 115)]), [], 'too few to compare');
 });
 
+test('a shared cart link gives back the same list', () => {
+  const cart = [{ id: '7kAkqyFxx', n: 1 }, { id: 'uI6BupPe0', n: 12 }], url = shareLink('https://x.dev', cart), hash = u => new URL(u).hash;
+  assert.equal(url, 'https://x.dev/list#i=7kAkqyFxx.uI6BupPe0-12'); assert.deepEqual(readList(hash(url)), cart);
+  assert.deepEqual(readList('#i=a-0.a-100.<b>.good.good-3..b-2'), [{ id: 'good', n: 1 }, { id: 'b', n: 2 }]); assert.deepEqual(readList('#main'), []); assert.deepEqual(readList(''), []);
+  const many = Array.from({ length: 80 }, (_, i) => ({ id: 'item' + i, n: 1 })); assert.equal(readList(hash(shareLink('https://x.dev', many))).length, 60);
+  assert.deepEqual(addList([{ id: 'good', n: 5 }], [{ id: 'good', n: 1 }, { id: 'b', n: 2 }]), { cart: [{ id: 'good', n: 5 }, { id: 'b', n: 2 }], left: 0 });
+  const full = addList(many.slice(0, 59), [{ id: 'x', n: 1 }, { id: 'y', n: 1 }]); assert.equal(full.cart.length, 60); assert.equal(full.left, 1);
+});
+test('the QR code has the right size and holds a full cart', () => {
+  assert.equal(qr('HELLO').length, 21);
+  const full = qr(shareLink('https://righub.pages.dev', Array.from({ length: 60 }, () => ({ id: '7kAkqyFxx', n: 99 })))); assert.equal(full.length, 97); assert.ok(full.every(r => r.length === 97));
+  assert.throws(() => qr('x'.repeat(2000)), /Too long/);
+});
 test('every sentence of the site has an Arabic version', () => {
   const file = f => fs.readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8'), missing = [], need = s => { if (!Object.hasOwn(ar.WORDS, s)) missing.push(s); };
   for (const f of ['app.js', 'cart.js']) for (const [, s] of file(f).matchAll(/\btr\('((?:[^'\\]|\\.)*)'/g)) need(s.replace(/\\'/g, "'"));
@@ -161,6 +176,6 @@ test('Arabic counts and filter choices read correctly', () => {
   assert.equal(ar.value('ramSlots', '4 slots'), '4 منافذ'); assert.equal(ar.value('fast', 'Up to 35W'), 'حتى 35W'); assert.equal(ar.value('roast', 'Light'), 'فاتح'); assert.equal(ar.value('gpu', 'RTX 5060 Ti'), 'RTX 5060 Ti');
 });
 test('messages are listed from old to new, in both languages', () => {
-  assert.deepEqual(UPDATES.map(u => u.date), UPDATES.map(u => u.date).sort()); assert.equal(new Set(UPDATES.map(u => u.id)).size, UPDATES.length);
+  assert.deepEqual(UPDATES.map(u => u.date), UPDATES.map(u => u.date).sort()); assert.equal(new Set(UPDATES.map(u => u.id)).size, UPDATES.length); assert.equal(NEWS, UPDATES.at(-1), 'the newest one pops up');
   for (const u of UPDATES) for (const l of ['en', 'ar']) { assert.ok(u[l].title); assert.equal(u[l].text.length, u.en.text.length); assert.equal(u[l].changes?.length, u.en.changes?.length); }
 });
