@@ -11,7 +11,7 @@ import { extractProduct, links, locs, num, strip, decode, MONEY } from './extrac
 
 export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const RAW = path.join(ROOT, 'data', 'raw');
-const DAY = 864e5, RECHECK = 20 * 36e5, FORGET = 15 * DAY, RECHECK_EMPTY = 45 * DAY;
+const HISTORY = 60, DAY = 864e5, RECHECK = 20 * 36e5, FORGET = 15 * DAY, RECHECK_EMPTY = 45 * DAY;
 
 const json = t => { try { return JSON.parse(t); } catch { return null; } };
 const load = host => json(fs.existsSync(path.join(RAW, host + '.json')) ? fs.readFileSync(path.join(RAW, host + '.json'), 'utf8') : '') || { host, items: {}, seen: {} };
@@ -19,12 +19,18 @@ const save = s => { const f = path.join(RAW, s.host + '.json'); fs.writeFileSync
 const lastSave = new Map();
 function autosave(s) { const n = Date.now(), l = lastSave.get(s.host); if (!l) lastSave.set(s.host, n); else if (n - l > 60000) { lastSave.set(s.host, n); save(s); } }
 
-/** Store an item, keeping its first-seen date and previous price so the site can show price drops. */
+/** Store an item, keeping its first-seen date, previous price and price history (hist: [[from this time, price], ...], oldest first, only once a price changed). */
 export function put(state, url, item) {
   const old = state.items[url], now = Date.now(), x = { ...item, t: now, first: old?.first ?? now };
   for (const k of Object.keys(x)) if (x[k] === '' || x[k] == null) delete x[k];
   if (old?.price && x.price && old.price !== x.price) { x.prev = old.price; x.changed = now; }
   else if (old?.prev) { x.prev = old.prev; x.changed = old.changed; }
+  // Items that changed before hist existed start it from prev and changed.
+  let hist = old?.hist || (old?.prev ? [[old.first, old.prev], ...(old.price ? [[old.changed, old.price]] : [])] : null);
+  const known = hist?.at(-1)[1] ?? old?.price ?? old?.last;
+  if (x.price && known && known !== x.price) hist = [...(hist || [[old.first, known]]), [now, x.price]].slice(-HISTORY);
+  if (hist) x.hist = hist;
+  else if (!x.price && known) x.last = known; // no price on this read: remember it, so a change after the gap is still noticed
   state.items[url] = x;
 }
 /** A feed is a full snapshot: drop what vanished, unless so much is missing that the feed looks broken. */
