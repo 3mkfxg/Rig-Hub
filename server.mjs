@@ -37,7 +37,7 @@ function tick() {
 const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
 // The same headers the online site sends, read from public/_headers.
 const CSP = fs.readFileSync(path.join(PUBLIC, '_headers'), 'utf8').match(/Content-Security-Policy: (.+)/)[1];
-const HEADERS = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'SAMEORIGIN' };
+const HEADERS = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'SAMEORIGIN', 'permissions-policy': 'geolocation=(), camera=(), microphone=()', 'cross-origin-opener-policy': 'same-origin' }; // no HSTS: this server is plain http on your own computer
 function send(req, res, status, type, body, cache = 'no-cache') {
   const gz = /gzip/.test(req.headers['accept-encoding'] || '') && body.length > 900 && !/png|icon/.test(type);
   res.writeHead(status, { ...HEADERS, ...(/^\/ad-[a-z]+$/.test(req.url) ? {} : { 'content-security-policy': CSP }), 'content-type': type, 'cache-control': cache, vary: 'accept-encoding', ...(gz ? { 'content-encoding': 'gzip' } : {}) });

@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { loadSites } from './sites.mjs';
 import { SHOWN, classify, brandOf, specsOf, sanePrice } from './classify.mjs';
 import { shareBoards } from './more-specs.mjs';
+import { modelFor } from '../public/models.js';
+import { paintOf } from './paint.mjs';
+import { factsOf } from '../public/facts.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(ROOT, 'data', 'raw');
@@ -110,10 +113,27 @@ function cluster(items) {
 const arabic = s => (s.match(/[؀-ۿ]/g) || []).length / s.length > 0.25;
 export const idFor = url => crypto.createHash('sha1').update(url).digest('base64url').slice(0, 9).replace(/[-_]/g, 'x');
 
-export function buildCatalog() {
-  const sites = loadSites(path.join(ROOT, 'urls.txt')), items = [], shops = [];
+/** The item's price history in JOD: [[from this time, price], ...]. Without a current price it ends with the last known one. */
+function historyOf(i, host, price, jod) {
+  const out = [];
+  i.hist.forEach(([t, p], n) => {
+    if (host === 'action.jo' && p === 5 && !(price && n === i.hist.length - 1)) return; // its sold-out price, see below
+    const v = jod(p); if (v && v !== out.at(-1)?.[1]) out.push([t, v]);
+  });
+  if (price && out.at(-1)?.[1] !== price) out.push([i.t, price]);
+  return out.length ? out : undefined;
+}
+
+/** Ports, curve, buttons and the like for the item's 3D model, read from every shop's full text (public/facts.js). Undefined when nothing is known. */
+export function detailsOf(p) {
+  const shape = modelFor(p)?.shape, f = shape && factsOf(p, shape); return f && f.list.length ? f : undefined;
+}
+
+/** The folders can be changed for tests. */
+export function buildCatalog({ urls = path.join(ROOT, 'urls.txt'), raw = RAW, out = CATALOG } = {}) {
+  const sites = loadSites(urls), items = [], shops = [];
   for (const site of sites) {
-    let s; try { s = JSON.parse(fs.readFileSync(path.join(RAW, site.host + '.json'), 'utf8')); } catch { s = { items: {}, status: 'pending', why: 'Not checked yet' }; }
+    let s; try { s = JSON.parse(fs.readFileSync(path.join(raw, site.host + '.json'), 'utf8')); } catch { s = { items: {}, status: 'pending', why: 'Not checked yet' }; }
     let kept = 0; const before = items.length;
     const usual = {}; for (const i of Object.values(s.items)) if (i.image) usual[i.image] = (usual[i.image] || 0) + 1;
     for (const [url, i] of Object.entries(s.items)) {
@@ -123,10 +143,10 @@ export function buildCatalog() {
       const cat = classify(i, site.host); if (!cat) continue;
       const rate = RATE[String(i.currency || 'JOD').toUpperCase()]; if (!rate) continue;
       // This shop shows "5 JOD" on everything it has sold out of.
-      let price = site.host === 'action.jo' && i.stock === false ? null : i.price ? i.price * rate : null;
-      price = sanePrice(cat, price); if (price) price = Math.round(price * 1000) / 1000;
+      const jod = p => { const v = p ? sanePrice(cat, p * rate) : null; return v && Math.round(v * 1000) / 1000; };
+      const price = site.host === 'action.jo' && i.stock === false ? null : jod(i.price);
       const was = price && i.was && i.was * rate > price && i.was * rate < price * 4 ? Math.round(i.was * rate * 1000) / 1000 : null;
-      const x = { title: i.title, desc: i.desc?.slice(0, SHOWN), sku: i.sku, gtin: /^\d{8,14}$/.test(i.gtin || '') ? i.gtin : null, url, host: site.host, cat, price, was, stock: i.stock ?? null, image: usual[i.image] > 15 ? null : i.image, t: i.t, first: i.first, prev: i.changed > Date.now() - 30 * 864e5 ? sanePrice(cat, i.prev) : null, changed: i.changed };
+      const x = { title: i.title, desc: i.desc?.slice(0, SHOWN), full: i.desc, sku: i.sku, gtin: /^\d{8,14}$/.test(i.gtin || '') ? i.gtin : null, url, host: site.host, cat, price, was, stock: i.stock ?? null, image: usual[i.image] > 15 ? null : i.image, t: i.t, first: i.first, prev: i.changed > Date.now() - 30 * 864e5 ? jod(i.prev) : null, changed: i.changed, hist: i.hist && historyOf(i, site.host, price, jod) };
       x.brand = brandOf(i, cat, site.host); x.sp = specsOf(i, cat); signature(x); items.push(x); kept++;
     }
     shops.push({ host: site.host, name: site.name, url: site.origin, status: s.status || 'pending', why: s.why, checked: s.checked, found: Object.keys(s.items).length, listed: items.length - before, known: s.known });
@@ -140,17 +160,19 @@ export function buildCatalog() {
     for (const x of names) for (const [k, v] of Object.entries(x.sp)) sp[k] ??= v;
     if (names.some(x => x.sp.finish && x.sp.finish !== sp.finish)) delete sp.finish; // sold in several colours
     const prices = (live.length ? live : offers).map(o => o.price).filter(Boolean);
+    const facts = detailsOf({ title: names[0].title, cat: g[0].cat, specs: sp, offers: offers.map(o => ({ t: o.title })), full: [...new Set(names.map(x => x.full).filter(Boolean))].join(' . ') });
+    const image = best.image || names.find(x => x.image)?.image, paint = paintOf({ title: names[0].title, specs: sp, image }, modelFor({ title: names[0].title, cat: g[0].cat, specs: sp })?.shape);
     return {
       id: idFor(g.map(x => x.url).sort()[0]), t: names[0].title, c: g[0].cat, b: g.find(x => x.brand)?.brand, p: prices.length ? Math.min(...prices) : null, m: prices.length ? Math.max(...prices) : null,
-      s: offers.some(o => o.stock === true) ? 1 : offers.every(o => o.stock === false) ? 0 : 2, i: (best.image || names.find(x => x.image)?.image), d: names.find(x => x.desc && !arabic(x.desc))?.desc || names.find(x => x.desc)?.desc, f: Math.min(...g.map(x => x.first || x.t)), sp,
-      a: [...new Set(g.map(x => x.title).filter(t => t !== names[0].title))].slice(0, 4).join(' ').slice(0, 400) || undefined,
-      o: offers.map(o => ({ h: o.host, u: o.url, t: o.title !== names[0].title ? o.title : undefined, p: o.price ?? undefined, w: o.was ?? undefined, s: o.stock ?? undefined, at: o.t, v: o.prev ?? undefined, vc: o.prev ? o.changed : undefined })),
+      s: offers.some(o => o.stock === true) ? 1 : offers.every(o => o.stock === false) ? 0 : 2, i: image, d: names.find(x => x.desc && !arabic(x.desc))?.desc || names.find(x => x.desc)?.desc, f: Math.min(...g.map(x => x.first || x.t)), sp,
+      a: [...new Set(g.map(x => x.title).filter(t => t !== names[0].title))].slice(0, 4).join(' ').slice(0, 400) || undefined, k: facts, q: paint,
+      o: offers.map(o => ({ h: o.host, u: o.url, t: o.title !== names[0].title ? o.title : undefined, p: o.price ?? undefined, w: o.was ?? undefined, s: o.stock ?? undefined, at: o.t, f: o.first || o.t, ph: o.hist, v: o.prev ?? undefined, vc: o.prev ? o.changed : undefined })),
     };
   });
   shareBoards(products);
   const stats = { offers: items.length, products: products.length, compared: products.filter(p => p.o.length > 1).length, shops: shops.filter(s => s.listed).length };
-  fs.mkdirSync(path.dirname(CATALOG), { recursive: true });
-  fs.writeFileSync(CATALOG + '.tmp', JSON.stringify({ built: Date.now(), stats, shops, products })); fs.renameSync(CATALOG + '.tmp', CATALOG);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out + '.tmp', JSON.stringify({ built: Date.now(), stats, shops, products })); fs.renameSync(out + '.tmp', out);
   return { stats, products, shops };
 }
 

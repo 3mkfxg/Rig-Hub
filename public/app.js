@@ -5,6 +5,8 @@ import { INSTAGRAM, NEWS, THANKS, UPDATES } from './news.js';
 import { cartTotal, counts, fileName, lineTotal, toText, toXlsx } from './cart.js';
 import { LIST_MAX, addList, readList, shareLink } from './share.js';
 import { qr } from './qr.js';
+import { load, modelFor } from './models.js';
+import { factsOf } from './facts.js';
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const link = u => /^https?:\/\//i.test(u || '') ? esc(u) : '#';
@@ -205,11 +207,28 @@ async function results(path, params) {
 }
 const at = (path, params, change) => { const p = new URLSearchParams(params); for (const [k, v] of Object.entries(change)) v == null || v === '' ? p.delete(k) : p.set(k, v); const s = p.toString(); return path + (s ? '?' + s : ''); };
 
+// The 3D box. models.js picks the shape; the viewer loads after the page, so the prices never wait for it.
+let spinning;
+const SOCKET = { hdmi: 'HDMI', dp: 'DisplayPort', usbc: 'USB-C', usba: 'USB-A', vga: 'VGA', dvi: 'DVI', lan: 'LAN', audio: '3.5 mm', sd: 'SD', lightning: 'Lightning' };
+const sockets = v => { const n = {}; for (const k of v.list) n[k] = (n[k] || 0) + 1; return v.join ? v.list.map(k => SOCKET[k]).join(v.join) : Object.entries(n).map(([k, c]) => (v.counted ? c + ' × ' : '') + SOCKET[k]).join(', '); };
+function spinBox(p) {
+  const m = modelFor(p); if (!m) return ''; const f = m.shape ? factsOf(p, m.shape) : { list: [] }; spinning = { ...m, options: { ...m.options, ...f.options } };
+  const facts = f.list.map(([k, v]) => `<div><dt>${tr(k)}</dt><dd>${v.list ? `<bdi dir="ltr">${sockets(v)}</bdi>${v.counted === false ? ` <span class="meta">${tr('(the shops do not say how many)')}</span>` : ''}` : `<bdi>${esc(tr(v))}</bdi>`}</dd></div>`).join('');
+  const gap = f.missing === 'ports' ? tr('No shop lists its ports, so the model does not show them.') : f.missing === 'buttons' ? tr('No shop says how many buttons it has, so the model does not show them.') : f.example ? tr('No shop gives the exact number, so the number on the model is only an example.') : '';
+  return `<section class="spin" aria-label="${tr('3D model')}"><h2>${tr('3D model')}</h2><div class="stage"><canvas tabindex="0" role="img" aria-label="${tr('3D model you can turn with the arrow keys')}"></canvas>
+    <div class="zoom"><button type="button" data-spin="in" aria-label="${tr('Zoom in')}">+</button><button type="button" data-spin="out" aria-label="${tr('Zoom out')}">&minus;</button></div></div>
+    <p class="meta">${m.size ? `${tr('Real size: {size} mm', { size: `<bdi dir="ltr">${m.size.join(' × ')}</bdi>` })}.` : tr('This is an example. The real item will look similar, not exactly the same.')} ${tr('Drag to turn it.')}${gap ? `<br>${gap}` : ''}</p>${facts ? `<dl class="specs">${facts}</dl>` : ''}
+    <div class="two">${m.size ? `<button type="button" class="btn" data-spin="card" aria-pressed="false">${tr('Compare with a bank card')}</button>` : `<button type="button" class="btn" data-spin="back">${tr('Turn it around')}</button>`}<button type="button" class="btn" data-spin="reset">${tr('Reset view')}</button></div></section>`;
+}
+async function fillSpin() {
+  const box = $('.spin'), m = spinning; if (!box) return;
+  try { const [{ show }, model] = await Promise.all([import('./three-d.js'), load(m)]); if (box.isConnected && !show(box, model)) box.remove(); } catch (e) { console.error(e); box.remove(); }
+}
 async function product(id) {
   const p = await api('product', id); titled(p.title);
   const live = p.offers.filter(o => o.p && o.s !== false), best = live[0] || p.offers.find(o => o.p) || p.offers[0], most = Math.max(...p.offers.map(o => o.p || 0)), g = groupOf(p.cat), specs = Object.entries(p.specs), dear = Math.max(...live.map(o => o.p), 0);
   return `<div class="wrap"><div class="prod"><div class="pics">${pic(p, false)}<div class="two">${toggles(p)}</div></div>
-    <div class="more">${specs.length ? `<h2>${tr('Key specs')}</h2><dl class="specs">${specs.map(([k, v]) => `<div><dt>${esc(tr(meta.specs[k] || k))}</dt><dd><bdi>${esc(value(k, v))}</bdi></dd></div>`).join('')}</dl>` : ''}
+    <div class="more">${spinBox(p)}${specs.length ? `<h2>${tr('Key specs')}</h2><dl class="specs">${specs.map(([k, v]) => `<div><dt>${esc(tr(meta.specs[k] || k))}</dt><dd><bdi>${esc(value(k, v))}</bdi></dd></div>`).join('')}</dl>` : ''}
       ${adSlot('box')}</div>
     <div class="info"><div class="crumbs"><a href="/">${tr('Home')}</a><a href="/g/${g.id}">${tr(g.name)}</a><a href="/c/${p.cat}">${catName(p.cat)}</a></div><h1 dir="auto">${esc(p.title)}</h1>
       ${p.brand ? `<p class="meta" style="margin-top:8px">${tr('Brand')}: <a href="${at('/c/' + p.cat, '', { brand: p.brand })}">${esc(p.brand)}</a></p>` : ''}
@@ -343,7 +362,7 @@ async function render({ keep = false } = {}) {
   main.innerHTML = html; main.removeAttribute('aria-busy');
   if (keep) { const f = $('#filters'); if (f) { if (opened) f.classList.add('open'); f.scrollTop = fs; for (const d of $$('details', f)) { const o = $('.opts', d); if (o) o.scrollTop = inner.get(d.dataset.f) || 0; } if (focus) $$('#filters input[data-k]').find(i => i.dataset.k === focus[0] && i.value === focus[1])?.focus({ preventScroll: true }); } say($('.head p')?.textContent || ''); }
   else { scrollTo(0, history.state?.y || 0); if (!first) main.focus({ preventScroll: true }); document.body.style.overflow = ''; }
-  first = false; fillAlike();
+  first = false; fillAlike(); fillSpin();
 }
 let first = true;
 function go(url, opt = {}) { history.replaceState({ ...history.state, y: scrollY }, ''); history.pushState({}, '', url); return render(opt); }
