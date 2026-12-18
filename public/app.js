@@ -1,5 +1,5 @@
 import { ADS } from './ads.js';
-import { Engine } from './engine.js';
+import { Engine, bucket } from './engine.js';
 import { count, lang, plural, setLang, tr, value } from './lang.js';
 import { INSTAGRAM, NEWS, THANKS, UPDATES } from './news.js';
 import { cartTotal, counts, fileName, lineTotal, toText, toXlsx } from './cart.js';
@@ -237,9 +237,9 @@ const linesOf = (items, qty) => items.map(p => ({ id: p.id, image: p.image, titl
 const cartLines = () => linesOf(cartItems, id => inCart(id)?.n || 1);
 const what = l => `<div class="what"><a href="/p/${l.id}" dir="auto"><strong>${esc(l.title)}</strong></a><span class="meta">${tr('{price} at {shop}', { price: l.price == null ? tr('Price on request') : cash(l.price), shop: `<a href="${link(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.shop)}</a>` })}${l.stock === 1 ? '' : ' &middot; ' + stockText(l.stock)}</span></div>`;
 const sum = l => `<div class="sum">${counts(l) ? price(lineTotal(l)) : `<span class="meta">${tr('Not in total')}</span>`}</div>`;
-function totals(lines) {
+function totals(lines, note = '') {
   const off = lines.filter(l => !counts(l)).length, shops = new Set(lines.filter(counts).map(l => l.shop)).size;
-  return `<h2>${tr('Total')}</h2>${price(cartTotal(lines), 'price big-sum')}<p class="meta">${shops ? `${tr('From {shops}.', { shops: plural(shops, 'shop') })} ` : ''}${tr('Delivery is not included.')}${off ? ` ${off === 1 ? tr('1 item without a price or stock is not counted.') : tr('{n} items without a price or stock are not counted.', { n: off })}` : ''}</p>`;
+  return `<h2>${tr('Total')}</h2>${price(cartTotal(lines), 'price big-sum')}${note}<p class="meta">${shops ? `${tr('From {shops}.', { shops: plural(shops, 'shop') })} ` : ''}${tr('Delivery is not included.')}${off ? ` ${off === 1 ? tr('1 item without a price or stock is not counted.') : tr('{n} items without a price or stock are not counted.', { n: off })}` : ''}</p>`;
 }
 async function cartPage() {
   titled(tr('Cart')); cartItems = cart.length ? await api('many', cart.map(c => c.id)) : [];
@@ -260,15 +260,17 @@ function setCart(next) { cart = next; store.set('cart', cart); sync(); const el 
 
 // ---------------------------------------------------------------- sharing a cart with a QR code, and the page it opens
 const sharedList = () => readList(location.hash);
+/** The dev's own list carries a note. It is known by a number made from its link, so any change to the list drops the note. */
+const GOAL_LIST = 950052345;
 async function listPage() {
   const shared = sharedList();
   titled(tr('Shared list')); const items = shared.length ? await api('many', shared.map(c => c.id)) : [], gone = shared.length - items.length;
   const note = gone ? `<p class="meta">${gone === 1 ? tr('1 item in this list is no longer sold by any shop.') : tr('{n} items in this list are no longer sold by any shop.', { n: gone })}</p>` : '';
   if (!items.length) return `<div class="wrap page"><h1>${tr('Shared list')}</h1>${note}<div class="empty"><h2>${tr('There is nothing in this list')}</h2>${gone ? '' : `<p>${tr('The link may be incomplete. Ask for it again, or scan the QR code once more.')}</p>`}<a class="btn go" href="/">${tr('Find something')}</a></div></div>`;
-  const lines = linesOf(items, id => shared.find(c => c.id === id).n);
-  return `<div class="wrap page"><h1>${tr('Shared list')}</h1><p>${tr('Someone shared this list with you. Each item uses its best price today.')}</p>${note}<div class="cart"><ul>${lines.map(l => `<li>${pic(l)}${what(l)}
+  const lines = linesOf(items, id => shared.find(c => c.id === id).n), goal = bucket(shareLink('', shared), 2 ** 32) === GOAL_LIST ? `<p class="goal">${tr('This is the goal for the next 2 years')}</p>` : '';
+  return `<div class="wrap page"><h1>${tr('Shared list')}</h1>${goal.replace('goal', 'goal top')}<p>${tr('Someone shared this list with you. Each item uses its best price today.')}</p>${note}<div class="cart"><ul>${lines.map(l => `<li>${pic(l)}${what(l)}
       <span class="times"><span class="sr">${tr('Quantity')}</span> <bdi dir="ltr">&times;${l.qty}</bdi></span>${sum(l)}<button class="btn" type="button" data-cart="${l.id}" data-n="${l.qty}" aria-pressed="${!!inCart(l.id)}">${inCart(l.id) ? tr('In cart') : tr('Add to cart')}</button></li>`).join('')}</ul>
-    <aside aria-label="${tr('Cart total')}">${totals(lines)}<button class="btn go" type="button" data-take="${items.map(i => i.id).join(' ')}">${tr('Add all to my cart')}</button><p class="meta" id="took" role="status" hidden></p></aside></div></div>`;
+    <aside aria-label="${tr('Cart total')}">${totals(lines, goal)}<button class="btn go" type="button" data-take="${items.map(i => i.id).join(' ')}">${tr('Add all to my cart')}</button><p class="meta" id="took" role="status" hidden></p></aside></div></div>`;
 }
 function take(ids) {
   const r = addList(cart, sharedList().filter(c => ids.includes(c.id))); setCart(r.cart); if (!r.left) return go('/cart');
