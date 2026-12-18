@@ -85,37 +85,5 @@ export const UPDATES = [
       ],
       "bye": "شكراً لاستخدامك <bdi>Rig Hub</bdi>. مشاركة موفقة! 🤎"
     }
-  },
-  {
-    "id": "2026-12-3d-models",
-    "date": "2026-12-17",
-    "en": {
-      "title": "Update 3 message from the dev 3MK F X G",
-      "text": [
-        "Hello again! Here is what is new on Rig Hub:"
-      ],
-      "changes": [
-        ["3D models", "Most items now have a 3D model under their picture. Drag it to turn it, and use + and - to zoom."],
-        ["Colours from the picture", "The model takes its colour from the item's own picture when the picture shows it clearly."],
-        ["See it from behind", "Press \"Turn it around\" to see the other side, like the screen of a phone or the ports of a monitor."],
-        ["Ports, curve and buttons", "When the shops list them, you can see which ports an item has, how curved a monitor is and how many buttons a mouse has."],
-        ["Good to know", "The models are examples. The real item will look similar, not exactly the same. Cables do not have a model."]
-      ],
-      "bye": "Thank you for using Rig Hub. If a model looks wrong, send me a message and I will fix it! 🤎"
-    },
-    "ar": {
-      "title": "رسالة التحديث 3 من المطوّر <bdi>3MK F X G</bdi>",
-      "text": [
-        "أهلاً من جديد! هذا هو الجديد في <bdi>Rig Hub</bdi>:"
-      ],
-      "changes": [
-        ["مجسّمات ثلاثية الأبعاد", "معظم المنتجات لها الآن مجسّم ثلاثي الأبعاد تحت صورتها. اسحبه لتدويره، واستخدم + و - للتكبير والتصغير."],
-        ["الألوان من الصورة", "يأخذ المجسّم لونه من صورة المنتج نفسه عندما يظهر اللون فيها بوضوح."],
-        ["شاهده من الخلف", "اضغط \"اقلبه\" لترى الجهة الأخرى، مثل شاشة الهاتف أو منافذ شاشة الكمبيوتر."],
-        ["المنافذ والانحناء والأزرار", "عندما تذكرها المتاجر، يمكنك رؤية منافذ المنتج ومدى انحناء الشاشة وعدد أزرار الماوس."],
-        ["للعلم", "المجسّمات أمثلة. المنتج الحقيقي سيكون مشابهاً وليس مطابقاً تماماً. الكيابل ليس لها مجسّم."]
-      ],
-      "bye": "شكراً لاستخدامك <bdi>Rig Hub</bdi>. إذا بدا لك مجسّم غير صحيح، أرسل لي رسالة وسأصلحه! 🤎"
-    }
   }
 ];

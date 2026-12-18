@@ -6,9 +6,6 @@ import { fileURLToPath } from 'node:url';
 import { loadSites } from './sites.mjs';
 import { SHOWN, classify, brandOf, specsOf, sanePrice } from './classify.mjs';
 import { shareBoards } from './more-specs.mjs';
-import { modelFor } from '../public/models.js';
-import { paintOf } from './paint.mjs';
-import { factsOf } from '../public/facts.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(ROOT, 'data', 'raw');
@@ -124,11 +121,6 @@ function historyOf(i, host, price, jod) {
   return out.length ? out : undefined;
 }
 
-/** Ports, curve, buttons and the like for the item's 3D model, read from every shop's full text (public/facts.js). Undefined when nothing is known. */
-export function detailsOf(p) {
-  const shape = modelFor(p)?.shape, f = shape && factsOf(p, shape); return f && f.list.length ? f : undefined;
-}
-
 /** The folders can be changed for tests. */
 export function buildCatalog({ urls = path.join(ROOT, 'urls.txt'), raw = RAW, out = CATALOG } = {}) {
   const sites = loadSites(urls), items = [], shops = [];
@@ -146,7 +138,7 @@ export function buildCatalog({ urls = path.join(ROOT, 'urls.txt'), raw = RAW, ou
       const jod = p => { const v = p ? sanePrice(cat, p * rate) : null; return v && Math.round(v * 1000) / 1000; };
       const price = site.host === 'action.jo' && i.stock === false ? null : jod(i.price);
       const was = price && i.was && i.was * rate > price && i.was * rate < price * 4 ? Math.round(i.was * rate * 1000) / 1000 : null;
-      const x = { title: i.title, desc: i.desc?.slice(0, SHOWN), full: i.desc, sku: i.sku, gtin: /^\d{8,14}$/.test(i.gtin || '') ? i.gtin : null, url, host: site.host, cat, price, was, stock: i.stock ?? null, image: usual[i.image] > 15 ? null : i.image, t: i.t, first: i.first, prev: i.changed > Date.now() - 30 * 864e5 ? jod(i.prev) : null, changed: i.changed, hist: i.hist && historyOf(i, site.host, price, jod) };
+      const x = { title: i.title, desc: i.desc?.slice(0, SHOWN), sku: i.sku, gtin: /^\d{8,14}$/.test(i.gtin || '') ? i.gtin : null, url, host: site.host, cat, price, was, stock: i.stock ?? null, image: usual[i.image] > 15 ? null : i.image, t: i.t, first: i.first, prev: i.changed > Date.now() - 30 * 864e5 ? jod(i.prev) : null, changed: i.changed, hist: i.hist && historyOf(i, site.host, price, jod) };
       x.brand = brandOf(i, cat, site.host); x.sp = specsOf(i, cat); signature(x); items.push(x); kept++;
     }
     shops.push({ host: site.host, name: site.name, url: site.origin, status: s.status || 'pending', why: s.why, checked: s.checked, found: Object.keys(s.items).length, listed: items.length - before, known: s.known });
@@ -160,12 +152,11 @@ export function buildCatalog({ urls = path.join(ROOT, 'urls.txt'), raw = RAW, ou
     for (const x of names) for (const [k, v] of Object.entries(x.sp)) sp[k] ??= v;
     if (names.some(x => x.sp.finish && x.sp.finish !== sp.finish)) delete sp.finish; // sold in several colours
     const prices = (live.length ? live : offers).map(o => o.price).filter(Boolean);
-    const facts = detailsOf({ title: names[0].title, cat: g[0].cat, specs: sp, offers: offers.map(o => ({ t: o.title })), full: [...new Set(names.map(x => x.full).filter(Boolean))].join(' . ') });
-    const image = best.image || names.find(x => x.image)?.image, paint = paintOf({ title: names[0].title, specs: sp, image }, modelFor({ title: names[0].title, cat: g[0].cat, specs: sp })?.shape);
+    const image = best.image || names.find(x => x.image)?.image;
     return {
       id: idFor(g.map(x => x.url).sort()[0]), t: names[0].title, c: g[0].cat, b: g.find(x => x.brand)?.brand, p: prices.length ? Math.min(...prices) : null, m: prices.length ? Math.max(...prices) : null,
       s: offers.some(o => o.stock === true) ? 1 : offers.every(o => o.stock === false) ? 0 : 2, i: image, d: names.find(x => x.desc && !arabic(x.desc))?.desc || names.find(x => x.desc)?.desc, f: Math.min(...g.map(x => x.first || x.t)), sp,
-      a: [...new Set(g.map(x => x.title).filter(t => t !== names[0].title))].slice(0, 4).join(' ').slice(0, 400) || undefined, k: facts, q: paint,
+      a: [...new Set(g.map(x => x.title).filter(t => t !== names[0].title))].slice(0, 4).join(' ').slice(0, 400) || undefined,
       o: offers.map(o => ({ h: o.host, u: o.url, t: o.title !== names[0].title ? o.title : undefined, p: o.price ?? undefined, w: o.was ?? undefined, s: o.stock ?? undefined, at: o.t, f: o.first || o.t, ph: o.hist, v: o.prev ?? undefined, vc: o.prev ? o.changed : undefined })),
     };
   });

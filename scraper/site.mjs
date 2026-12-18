@@ -51,7 +51,7 @@ export function siteFiles(catalog) {
     for (const w of tokens(`${p.a || ''} ${Object.values(p.sp).join(' ')}`)) if (!mine.has(w)) mine.set(w, 1);
     for (const [w, v] of mine) { let l = words.get(w); if (!l) words.set(w, l = { last: -1, n: 0, d: [] }); l.d.push((n - l.last) * 4 + v); l.last = n; l.n++; }
 
-    cards.push(card(p)); details.push({ desc: p.d, offers: p.o, facts: p.k, paint: p.q });
+    cards.push(card(p)); details.push({ desc: p.d, offers: p.o });
     for (const id of new Set([p.id, ...p.o.map(o => idFor(o.u))])) ids[bucket(id, ID_FILES)][id] ??= n;
   });
   list.forEach((p, n) => { ids[bucket(p.id, ID_FILES)][p.id] = n; }); // a product's own id always wins
