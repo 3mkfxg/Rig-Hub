@@ -53,7 +53,7 @@ export const WORDS = {
   // sharing a cart
   'Share with a QR code': 'شارك برمز QR', 'Share your cart': 'شارك سلتك', 'QR code of your cart': 'رمز QR لسلتك', 'Scan this with a phone camera to open your list on Rig Hub. It shows your cart as it is now, so make a new code if you change it.': 'امسح الرمز بكاميرا الهاتف لفتح قائمتك على Rig Hub. يعرض الرمز سلتك كما هي الآن، فأنشئ رمزاً جديداً إذا غيّرتها.',
   'Send': 'إرسال', 'Save picture': 'حفظ الصورة', 'Copy link': 'نسخ الرابط', 'Link copied.': 'تم نسخ الرابط.', 'Picture saved.': 'تم حفظ الصورة.',
-  'Days': 'يوم', 'Hours': 'ساعة', 'Minutes': 'دقيقة', 'Seconds': 'ثانية',
+  'Years': 'سنة', 'Months': 'شهر', 'Weeks': 'أسبوع', 'Days': 'يوم', 'Hours': 'ساعة', 'Min': 'دقيقة', 'Sec': 'ثانية',
   'This is the goal for the next 4 years': 'هذا هو الهدف للسنوات الأربع القادمة',
   'Shared list': 'قائمة مشتركة', 'Someone shared this list with you. Each item uses its best price today.': 'شاركك أحدهم هذه القائمة. نحسب كل منتج بأفضل سعر له اليوم.', 'Add all to my cart': 'أضف الكل إلى سلتي',
   '1 item in this list is no longer sold by any shop.': 'منتج واحد في هذه القائمة لم يعد يباع في أي متجر.', '{n} items in this list are no longer sold by any shop.': 'منتجات في هذه القائمة لم تعد تباع في أي متجر: {n}.',

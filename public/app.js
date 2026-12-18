@@ -3,7 +3,7 @@ import { Engine, bucket } from './engine.js';
 import { count, lang, plural, setLang, tr, value } from './lang.js';
 import { INSTAGRAM, NEWS, THANKS, UPDATES } from './news.js';
 import { cartTotal, counts, fileName, lineTotal, toText, toXlsx } from './cart.js';
-import { LIST_MAX, addList, readList, shareLink } from './share.js';
+import { LIST_MAX, addList, readList, shareLink, timeLeft } from './share.js';
 import { qr } from './qr.js';
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -261,11 +261,11 @@ function setCart(next) { cart = next; store.set('cart', cart); sync(); const el 
 // ---------------------------------------------------------------- sharing a cart with a QR code, and the page it opens
 const sharedList = () => readList(location.hash);
 /** The dev's own list carries a note. It is known by a number made from its link, so any change to the list drops the note. */
-const GOAL_LIST = 950052345, GOAL_END = Date.parse('2031-01-01T00:00:00+03:00'); // midnight in Jordan
-const goalNote = top => `<div class="goal${top ? ' top' : ''}"><p>${tr('This is the goal for the next 4 years')}</p><div class="left" role="timer">${['Days', 'Hours', 'Minutes', 'Seconds'].map(w => `<span><b></b> ${tr(w)}</span>`).join('')}</div></div>`;
+const GOAL_LIST = 950052345;
+const goalNote = top => `<div class="goal${top ? ' top' : ''}"><p>${tr('This is the goal for the next 4 years')}</p><div class="left" role="timer">${['Years', 'Months', 'Weeks', 'Days', 'Hours', 'Min', 'Sec'].map(w => `<span><b></b> ${tr(w)}</span>`).join('<i aria-hidden="true">:</i>')}</div></div>`;
 function goalClock() {
-  const s = Math.max(0, Math.floor((GOAL_END - Date.now()) / 1000)), left = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
-  for (const el of document.querySelectorAll('.goal .left')) el.querySelectorAll('b').forEach((b, i) => { b.textContent = i ? String(left[i]).padStart(2, '0') : left[i]; });
+  const left = timeLeft(Date.now());
+  for (const el of document.querySelectorAll('.goal .left')) el.querySelectorAll('b').forEach((b, i) => { b.textContent = i > 3 ? String(left[i]).padStart(2, '0') : left[i]; });
 }
 async function listPage() {
   const shared = sharedList();

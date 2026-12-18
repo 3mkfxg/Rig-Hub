@@ -16,3 +16,11 @@ export function addList(cart, list) {
   const fresh = list.filter(l => !cart.some(c => c.id === l.id)), fit = fresh.slice(0, Math.max(0, LIST_MAX - cart.length));
   return { cart: [...cart, ...fit], left: fresh.length - fit.length };
 }
+
+/** Years, months, weeks, days, hours, minutes and seconds until 1/1/2031 at midnight in Jordan (UTC+3 all year). Whole months are counted back from the end. */
+export function timeLeft(t) {
+  const now = t + 108e5, d = new Date(now), y = d.getUTCFullYear(), m = d.getUTCMonth(), starts = Date.UTC(y, m) === now; // Jordan's clock, read as UTC
+  if (now >= Date.UTC(2031, 0)) return [0, 0, 0, 0, 0, 0, 0];
+  const months = (2031 - y) * 12 - m - (starts ? 0 : 1), s = starts ? 0 : Math.floor((Date.UTC(y, m + 1) - now) / 1000), days = Math.floor(s / 86400);
+  return [Math.floor(months / 12), months % 12, Math.floor(days / 7), days % 7, Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
+}

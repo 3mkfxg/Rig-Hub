@@ -9,7 +9,7 @@ import { parseRobots } from '../scraper/http.mjs';
 import { oneLanguage } from '../scraper/scrape.mjs';
 import { Index } from '../lib/search.mjs';
 import { NOTE, cartTotal, toText, toXlsx } from '../public/cart.js';
-import { addList, readList, shareLink } from '../public/share.js';
+import { addList, readList, shareLink, timeLeft } from '../public/share.js';
 import { qr } from '../public/qr.js';
 import * as ar from '../public/ar.js';
 import { NEWS, THANKS, UPDATES } from '../public/news.js';
@@ -189,6 +189,12 @@ test('best offers are far below similar items in stock', () => {
   assert.deepEqual(found([...shelf, ram('x', 115, { sp: { capacity: '16GB', memory: 'DDR5', form: 'Desktop' } })]), [], 'another size'); assert.deepEqual(found([shelf[0], ram('x', 115)]), [], 'too few to compare');
 });
 
+test('the goal timer counts down to 1/1/2031 in Jordan', () => {
+  const at = s => timeLeft(Date.parse(s + '+03:00'));
+  assert.deepEqual(at('2026-12-18T19:30:15'), [4, 0, 1, 6, 4, 29, 45]); assert.deepEqual(at('2027-01-01T00:00:00'), [4, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(at('2028-02-29T12:00:00'), [2, 10, 0, 0, 12, 0, 0]); assert.deepEqual(at('2030-12-31T23:59:59'), [0, 0, 0, 0, 0, 0, 1]);
+  assert.deepEqual(at('2031-01-01T00:00:00'), [0, 0, 0, 0, 0, 0, 0]); assert.deepEqual(at('2035-05-05T00:00:00'), [0, 0, 0, 0, 0, 0, 0]);
+});
 test('a shared cart link gives back the same list', () => {
   const cart = [{ id: '7kAkqyFxx', n: 1 }, { id: 'uI6BupPe0', n: 12 }], url = shareLink('https://x.dev', cart), hash = u => new URL(u).hash;
   assert.equal(url, 'https://x.dev/list#i=7kAkqyFxx.uI6BupPe0-12'); assert.deepEqual(readList(hash(url)), cart);
