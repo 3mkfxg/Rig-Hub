@@ -85,5 +85,25 @@ export const UPDATES = [
       ],
       "bye": "شكراً لاستخدامك <bdi>Rig Hub</bdi>. مشاركة موفقة! 🤎"
     }
+  },
+  {
+    "id": "2026-12-ad-blocker",
+    "date": "2026-12-18",
+    "en": {
+      "title": "Warning from the dev 3MK F X G",
+      "text": [
+        "If you have an ad blocker, please turn it on and keep it on while you use Rig Hub.",
+        "We know that you want and love to support Rig Hub, but for now we are asking you not to stop your ad blocker, because the ads got out of hand."
+      ],
+      "bye": "Thank you for your support! 🤎"
+    },
+    "ar": {
+      "title": "تنبيه من المطوّر <bdi>3MK F X G</bdi>",
+      "text": [
+        "إذا كان لديك مانع إعلانات، شغّله من فضلك وأبقه يعمل أثناء استخدامك <bdi>Rig Hub</bdi>.",
+        "نعرف أنك تحب دعم <bdi>Rig Hub</bdi> وتريد ذلك، لكننا نطلب منك حالياً ألّا توقف مانع الإعلانات، لأن الإعلانات خرجت عن السيطرة."
+      ],
+      "bye": "شكراً لدعمك! 🤎"
+    }
   }
 ];

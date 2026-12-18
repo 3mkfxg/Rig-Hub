@@ -3,6 +3,7 @@
 // Only use "Banner" and "Native Banner" units, never Popunder, Social Bar or Smartlink.
 export const ADS = {
   on: true,
+  askToAllow: false, // true: thank visitors who allow ads (the heart) and ask the others to turn off their ad blocker
   wide: { page: '', w: 728, h: 90 },     // main banner on computers
   medium: { page: '', w: 468, h: 60 }, // main banner on tablets and small windows
   narrow: { page: '', w: 320, h: 50 }, // main banner on phones

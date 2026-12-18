@@ -107,7 +107,7 @@ function adBlocked(f) {
 }
 /** The heart beside the name: whole when ads show, broken when a blocker stops them. Remembered, so it shows at once on the next visit. */
 function heart(state) {
-  const h = $('#heart'); if (!h || !state) return;
+  const h = $('#heart'); if (!h || !state || !ADS.askToAllow) return;
   h.hidden = false; h.classList.toggle('broken', state === 'broken');
   h.title = state === 'broken' ? tr('An ad blocker is on. Allow ads to mend the heart.') : tr('Thank you for allowing ads!');
   h.setAttribute('aria-label', h.title);
@@ -134,7 +134,6 @@ function news() {
   if (!NEWS || (NEWS.needs && !meta.specs[NEWS.needs])) return;
   try {
     const seen = localStorage.getItem('righub.news'); if (seen === NEWS.id) return; localStorage.setItem('righub.news', NEWS.id);
-    if (seen && !UPDATES.some(u => u.id === seen)) return; // they saw a newer message that was removed since, so this one is not new to them
   } catch { return; }
   fillNews();
   $('#news').showModal();
@@ -150,7 +149,7 @@ document.addEventListener('load', e => {
     const slot = f.closest('.ad'); if (!slot?.isConnected) return;
     if (!adBlocked(f)) return heart($('.adnote') ? 'broken' : 'whole');
     heart('broken');
-    if ($('.adnote')) slot.remove(); else slot.outerHTML = AD_NOTE();
+    if (!ADS.askToAllow || $('.adnote')) slot.remove(); else slot.outerHTML = AD_NOTE();
   }, 3000);
 }, true);
 async function fillAlike() {
