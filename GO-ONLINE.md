@@ -28,7 +28,7 @@ On GitHub, open **Actions > Refresh prices > Run workflow** and tick "Publish as
 ## Ads
 Ads are on. To hide them, set `on: false` in `public/ads.js` and publish. To replace a banner, change its code in the matching `public/ad-....html` page. How they were set up:
 1. Create an Adsterra publisher account and add the site address.
-2. Create two **Banner** units, 728x90 and 320x50. Do not create Popunder, Social Bar or Smartlink units.
+2. Create two **Banner** units, 728x90 and 320x50. A **Native Banner** unit (`public/ad-native.html`) sits above similar items on product pages. Do not create Popunder, Social Bar or Smartlink units.
 3. Paste each code into its page, set `on: true`, and publish.
 4. Ask Adsterra whether banners may run inside a sandboxed frame. Rig Hub uses one to stop redirects and pop-ups.
 5. Never click your own ads.

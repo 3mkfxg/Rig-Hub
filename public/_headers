@@ -19,6 +19,8 @@
   ! Content-Security-Policy
 /ad-short
   ! Content-Security-Policy
+/ad-native
+  ! Content-Security-Policy
 /data/*
   Cache-Control: public, max-age=31536000, immutable
 /data/meta.json

@@ -18,6 +18,7 @@ import { Engine } from '../public/engine.js';
 import { isDue, looksRight, nextMidnight, waitFor } from '../scraper/nightly.mjs';
 import fs from 'node:fs';
 import { adsOff, branchProblem } from '../scraper/publish.mjs';
+import { ADS } from '../public/ads.js';
 
 test('items land in the right category', () => {
   const cases = {
@@ -121,6 +122,14 @@ test('only main is published, and the test address has no ads', () => {
   assert.match(adsOff(ads), /^  on: false,/m);
   assert.doesNotMatch(adsOff(ads), /^\s*on: true/m);
   assert.throws(() => adsOff('export const ADS = {};'));
+});
+
+test('every ad has a page that may run its code', () => {
+  const read = name => fs.readFileSync(new URL(`../public/${name}`, import.meta.url), 'utf8'), headers = read('_headers').replaceAll('\r', '');
+  for (const { page } of Object.values(ADS).filter(a => a.page)) {
+    assert.match(read(page.slice(1) + '.html'), /<script [^>]*src="https:/, page);
+    assert.ok(headers.includes(`\n${page}\n  ! Content-Security-Policy\n`), page);
+  }
 });
 
 test('the extra filters read what shops write', () => {

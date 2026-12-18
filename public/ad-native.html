@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ad</title>
+<style>html,body{margin:0;overflow:hidden;background:transparent}html.full{color-scheme:light;background:#fffdf9}</style>
+</head>
+<body>
+<!-- Adsterra Native Banner, as they provide it. onerror tells Rig Hub when an ad blocker stops it -->
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/b16fa3614e9f862d97b1fa1b78020e1e" onerror="window.adBlocked=1"></script>
+<div id="container-b16fa3614e9f862d97b1fa1b78020e1e"></div>
+<script>
+// The number of ads in a row depends on the screen, so the frame follows the height of the ads.
+// Nothing shows until they arrive, and the space closes when there are none after 10 seconds.
+const ads = document.querySelector('[id^="container-"]'), height = () => Math.ceil(ads.getBoundingClientRect().bottom);
+new ResizeObserver(() => { const h = height(); if (h <= 40) return; document.documentElement.className = 'full'; if (frameElement) frameElement.style.height = h + 'px'; }).observe(ads);
+setTimeout(() => { if (height() <= 40) frameElement?.closest('.ad')?.remove(); }, 10000);
+</script>
+</body>
+</html>

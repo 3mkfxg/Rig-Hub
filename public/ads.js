@@ -1,5 +1,5 @@
 // Ads from Adsterra. Set `on` to false to hide them everywhere. Each banner's code is in the page named here (ad-wide.html and so on).
-// Only use "Banner" units, never Popunder, Social Bar or Smartlink.
+// Only use "Banner" and "Native Banner" units, never Popunder, Social Bar or Smartlink.
 export const ADS = {
   on: true,
   wide: { page: '/ad-wide', w: 728, h: 90 },     // main banner on computers
@@ -8,4 +8,5 @@ export const ADS = {
   box: { page: '/ad-box', w: 300, h: 250 },      // second spot on result and product pages
   tall: { page: '/ad-tall', w: 160, h: 600 },    // beside the results on wide screens
   short: { page: '/ad-short', w: 160, h: 300 },  // under the cart
+  native: { page: '/ad-native', w: 1280, h: 280 }, // row of ads above similar items. As wide as the page allows; ad-native.html sets the height
 };
