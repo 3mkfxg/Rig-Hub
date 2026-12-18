@@ -151,6 +151,10 @@ test('electronics, 3D printing and desks have their own filters', () => {
   has('maker-motor', 'Pololu 30:1 Micro Metal Gearmotor MP 6V with 12 CPR Encoder – 720 RPM', { kind: 'Gear motor', volts: '6V', spin: '300 to 999 RPM', coder: 'With encoder' });
   has('maker-part', '220 Ohm Resistor 2W', { kind: 'Resistor' }); has('filament', 'Bambu Lab PETG Filament 1kg Black', { material: 'PETG', roll: '1 kg', finish: 'Black' }); has('print3d-part', 'Elegoo Neptune 4 pro 0.4 mm nozzle', { kind: 'Nozzle or hotend', maker: 'Elegoo' });
 });
+test('filter choices go from small to big', async () => {
+  const { naturalSort } = await import('../public/words.js'), sorted = (...l) => assert.deepEqual([...l].reverse().sort(naturalSort), l);
+  sorted('Under 100 RPM', '100 to 299 RPM', '300 to 999 RPM', '1000 RPM and up'); sorted('Up to 60W', 'Up to 150W', 'Over 150W'); sorted('512GB', '1TB', '2TB'); sorted('500 g', '1 kg');
+});
 test('the test ads go into the test copy only', () => {
   const read = name => fs.readFileSync(new URL(`../public/${name}`, import.meta.url), 'utf8');
   const real = { html: read('index.html'), headers: read('_headers'), app: read('app.js') }, copy = withTestAds(real, ['https://ads.example/1', 'https://ads.example/2']);

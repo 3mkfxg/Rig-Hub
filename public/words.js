@@ -32,7 +32,9 @@ export const ALIASES = {
 export const MAIN = new Set(['laptop', 'phone', 'tablet', 'gpu', 'cpu', 'motherboard', 'ram', 'ssd', 'monitor', 'desktop', 'console', 'espresso', 'capsule-machine', 'coffee-maker', 'turkish', 'grinder', 'beans', 'printer', 'camera', 'smartwatch', 'tv', 'keyboard', 'mouse', 'headset', 'earbuds', 'headphones', 'speaker', 'router']);
 export const MINOR = new Set(['phone-case', 'phone-part', 'watch-strap', 'laptop-part', 'laptop-acc', 'phone-holder', 'console-acc', 'cable', 'camera-acc', 'coffee-part', 'battery', 'tech']);
 
-export const naturalSort = (a, b) => { const x = parseFloat(String(a).replace(/[^\d.]/g, '')), y = parseFloat(String(b).replace(/[^\d.]/g, '')); const u = s => /TB|kg/.test(s) ? 1000 : 1; return Number.isFinite(x) && Number.isFinite(y) && (x * u(a) !== y * u(b)) ? x * u(a) - y * u(b) : String(a).localeCompare(String(b)); };
+const firstNumber = s => { const m = String(s).match(/\d[\d,]*(?:\.\d+)?/); return m ? parseFloat(m[0].replace(/,/g, '')) * (/TB|kg/.test(s) ? 1000 : 1) - (/^Under/.test(s) ? 0.01 : 0) + (/^Over/.test(s) ? 0.01 : 0) : NaN; };
+/** Small to big by the first number: "Under 100 RPM", "100 to 299 RPM", "1000 RPM and up". */
+export const naturalSort = (a, b) => { const x = firstNumber(a), y = firstNumber(b); return Number.isFinite(x) && Number.isFinite(y) && x !== y ? x - y : String(a).localeCompare(String(b)); };
 
 export const bins = sorted => { const hi = sorted[Math.floor(sorted.length * 0.97)], lo = sorted[0], n = 24, out = Array(n).fill(0); if (hi <= lo) return []; for (const p of sorted) out[Math.min(n - 1, Math.floor((p - lo) / (hi - lo) * n))]++; return out; };
 
