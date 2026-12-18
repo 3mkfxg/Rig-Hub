@@ -1,7 +1,7 @@
 // Ads from Adsterra. Set `on` to false to hide them everywhere. Each banner's code is in the page named here (ad-wide.html and so on).
 // Only use "Banner" and "Native Banner" units, never Popunder, Social Bar or Smartlink.
 export const ADS = {
-  on: true,
+  on: false,
   wide: { page: '/ad-wide', w: 728, h: 90 },     // main banner on computers
   medium: { page: '/ad-medium', w: 468, h: 60 }, // main banner on tablets and small windows
   narrow: { page: '/ad-narrow', w: 320, h: 50 }, // main banner on phones
