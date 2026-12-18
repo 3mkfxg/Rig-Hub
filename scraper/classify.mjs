@@ -13,7 +13,7 @@ export const GROUPS = [
   { id: 'displays', name: 'Displays', cats: [
     ['monitor', 'Monitors'], ['tv', 'TVs & Streaming'], ['projector', 'Projectors'], ['mount', 'Monitor Arms & Mounts']] },
   { id: 'peripherals', name: 'Peripherals', cats: [
-    ['keyboard', 'Keyboards'], ['mouse', 'Mice'], ['combo', 'Keyboard & Mouse Sets'], ['mousepad', 'Mouse Pads'], ['webcam', 'Webcams'], ['microphone', 'Microphones'], ['chair', 'Gaming Chairs & Desks'], ['pen-tablet', 'Drawing Tablets']] },
+    ['keyboard', 'Keyboards'], ['mouse', 'Mice'], ['combo', 'Keyboard & Mouse Sets'], ['mousepad', 'Mouse Pads'], ['webcam', 'Webcams'], ['microphone', 'Microphones'], ['chair', 'Chairs & Desks'], ['pen-tablet', 'Drawing Tablets']] },
   { id: 'audio', name: 'Audio', cats: [
     ['headset', 'Gaming Headsets'], ['headphones', 'Headphones'], ['earbuds', 'Earbuds'], ['speaker', 'Speakers & Soundbars']] },
   { id: 'gaming', name: 'Gaming', cats: [
@@ -26,6 +26,8 @@ export const GROUPS = [
     ['router', 'Routers & Mesh Wi-Fi'], ['switch', 'Network Switches'], ['access-point', 'Access Points & Extenders'], ['net-adapter', 'Network Adapters'], ['net-cable', 'Network Cables & Tools']] },
   { id: 'cables', name: 'Cables & Power', cats: [['cable', 'Cables'], ['hub', 'Hubs, Docks & Adapters'], ['ups', 'UPS & Surge Protection'], ['battery', 'Batteries']] },
   { id: 'smart-home', name: 'Cameras & Smart Home', cats: [['security-cam', 'Security Cameras'], ['camera', 'Cameras & Lenses'], ['drone', 'Drones & Action Cams'], ['camera-acc', 'Camera & Studio Gear'], ['smart-home', 'Smart Home'], ['robot-vacuum', 'Robot Vacuums']] },
+  { id: 'maker', name: 'Raspberry Pi & Electronics', cats: [
+    ['maker-board', 'Raspberry Pi, Arduino & Boards'], ['maker-sensor', 'Sensors & Modules'], ['maker-motor', 'Motors & Robotics'], ['maker-part', 'Electronic Parts'], ['maker-tool', 'Soldering & Tools'], ['print3d', '3D Printers'], ['filament', '3D Printer Filament'], ['resin', '3D Printer Resin'], ['print3d-part', '3D Printer Parts']] },
   { id: 'printing', name: 'Printing & Office', cats: [['printer', 'Printers'], ['ink', 'Ink & Toner'], ['scanner', 'Scanners'], ['pos', 'POS & Barcode']] },
   { id: 'coffee-machines', name: 'Coffee Machines', cats: [
     ['espresso', 'Espresso Machines'], ['capsule-machine', 'Capsule Machines'], ['coffee-maker', 'Filter Coffee Makers'], ['turkish', 'Turkish Coffee Makers'], ['grinder', 'Coffee Grinders'], ['frother', 'Milk Frothers'], ['coffee-part', 'Machine Parts & Care']] },
@@ -37,7 +39,7 @@ export const CAT_NAME = Object.fromEntries(GROUPS.flatMap(g => g.cats));
 export const GROUP_OF = Object.fromEntries(GROUPS.flatMap(g => g.cats.map(c => [c[0], g.id])));
 
 // Anything cheaper than this is a placeholder price, not an offer.
-const FLOOR = { laptop: 60, desktop: 60, gpu: 20, phone: 10, tablet: 25, monitor: 25, tv: 12, console: 25, server: 50, projector: 20, espresso: 25, 'capsule-machine': 25, motherboard: 15, camera: 15, 'robot-vacuum': 30, drone: 15, printer: 20 };
+const FLOOR = { laptop: 60, desktop: 60, gpu: 20, phone: 10, tablet: 25, monitor: 25, tv: 12, console: 25, server: 50, projector: 20, espresso: 25, 'capsule-machine': 25, motherboard: 15, camera: 15, 'robot-vacuum': 30, drone: 15, printer: 20, 'maker-part': 0.01, 'maker-sensor': 0.01, 'maker-tool': 0.01 };
 export const sanePrice = (cat, p) => p && p >= (FLOOR[cat] ?? 0.1) && p < 60000 ? p : null;
 
 const COFFEE_HOSTS = new Set(['bunni.coffee', 'dimitriscoffee.com', 'jfnasr.com', 'neboroastery.com', 'bonas-jo.com', 'dejabrew-jo.com', 'kaffeinejo.com', 'rawsmith.com', 'illyjo.com', 'nespresso.com', 'belmio.jo']);
@@ -159,10 +161,64 @@ const HINTS = [
 const COFFEE_HINTS = [['syrup', /\bsauces?\b|syrup/i], ['coffee-part', /clean|spare|maintenance|parts/i], ['filters', /filter papers?/i], ['barista', /preparation tools|barista|tamper/i], ['cups', /tumbler|mugs?|cups?|drinkware|glassware|تخزين/i], ['grinder', /grinders?/i], ['capsules', /capsules?|pods/i],
   ['espresso', /espresso machines?|coffee machines?|coffee makers?/i], ['ground', /instant/i], ['brewer', /brewing|equipment:filter/i], ['beans', /beans?|specialty coffee|grind-select|coffee roastery|COFFEE:|our coffee|single|blend/i]];
 
+// ---------------------------------------------------------------- electronics, 3D printing and office furniture shops
+const MAKER_HOSTS = new Set(['waslleh.com', 'abelaelectronic.com', 'futureelectronicsjo.com']), PRINT3D_HOSTS = new Set(['jocam3d.com', 'printie3d.com', 'amman3d.com']), OFFICE_HOSTS = new Set(['carezmajo.com']);
+
+// Never listed from these shops: fakes, and things that are dangerous or that may need a licence in Jordan (drones, SIM and long-range radio transmitters, blades, high voltage).
+const NOT_SAFE = new RegExp([/\b(?:master|first|high) ?copy\b|\(\s*copy\b|\breplica\b|هاي ?كوبي|ماستر ?كوبي/, /\bdrones?\b|quad-?copter|\buav\b|flight control|درون/, /^(?!.*(?:motor|brushless)).*\b\d{2,4} ?kv\b|high[- ]voltage (?:gen|trans|boost|arc)|\btaser|stun gun|صاعق/,
+  /jammer|\bspy\b|hidden cam|lock ?pick|flipper zero|deauth|key ?logger|تجسس|تشويش/, /\bkni(?:fe|ves)\b|\bdagger|سكين/, /\b(?:gsm|gprs|sim(?:800|808|900|7\d00)\w*|lora(?:wan)?|hc-?1[12]|sx12\d\d)\b/, /433 ?mhz.*(?:transmitter|transceiver|uart|serial|tx|ask)|(?:transmitter|transceiver|tx).*433 ?mhz/, /laser (?:diode|transmitter|pointer)/, /\bvape|e-?cig|shisha/].map(r => r.source).join('|'), 'i');
+
+const PRINT3D = /\b3d[- ]?print(?:er|ing)?\b|\b(?:pla|petg|tpu|abs|asa)\b.*\b(?:filament|spool|1\.75|1 ?kg)|\bfilament\b.*\b(?:pla|petg|tpu|abs|asa|3d)\b|anker ?make|\bhot ?end\b|makerbot/i;
+const BOARDS = /raspberry ?pi\b(?! ?nk)|\b(?:arduino|genuino) ?(?:uno|nano|mega|micro|pro|due|leonardo|mkr|giga|zero|every|r[34])|\besp-?(?:32|8266|12[ef])\b|nodemcu|\bstm32|\bteensy|micro:?bit|\bjetson\b|\borange pi\b|\bbanana pi\b|beagle ?bone/i;
+const MAKER_RULES = [
+  ['print3d', /3d printer|filament|\bresins?\b/i], ['maker-tool', /solder|multimeter|clamp meter|oscilloscope|plier|cutter|cutting tool|screwdriver|precision tool|tweezer|stripp|crimp|heat gun|hot air|microscope|hand tool|\btools?\b|desolder|\bflux\b|tester|screen refurb|curing|heating plates|adhesive|glue|engraver|\bcnc\b|laser (?:meter|distance measurer)|bench|lab .*power supply|caliper/i],
+  ['maker-motor', /motors?\b(?!.*driver)|servo|gears?\b|gearmotor|wheels?\b|robot|chassis|actuator|encoder|solenoid|\bsumo\b|shaft|bearing|pumps?\b|propeller|bracket/i],
+  ['maker-sensor', /sensors?\b|modules?\b|driver|converter|\brelays?\b|\bdisplays?\b|\blcd\b|\boled\b|shields?\b|amplifier|wireless|\brfid\b|\bnfc\b|bluetooth|regulator|keypad|controller|breakout|step-?(?:up|down)|boards?\b|panels?\b|bms|testers?\b/i],
+];
+// What these shops sell that already has its own place on Rig Hub, by their own department names.
+const MAKER_DEPTS = [['external', /ssd.*(?:external|portable|enclosure)/i], ['ssd', /\bssd\b/i], ['usb-drive', /usb flash.*kingston|usb flash.*\d ?gb/i], ['memory-card', /sd and microsd.*\d ?[gt]b/i], ['ups', /uninterruptible|power strip/i], ['smart-home', /smart (?:wall |home|switches|sensors|systems)/i],
+  ['battery', /batteries.*::.*(?:batter(?:y|ies)|lipo|\bcr\d{4}\b)/i, /charger|module|holder|display|\bbms\b|controller|switch|adapter|\bcase\b|protection|tester|panel|converter/i], ['charger', /charging station/i]];
+
+const PART3D = /nozzle|hot ?end|extruder|sensor|\bbelt|\bfans?\b|board|screen|cutter|cover|bearing|support\b(?! for)|coupling|coupler|connector|fitting|\btubes?\b|pipe|motor|driver|\bhead\b|plate|thermistor|heat|holder|\bhub\b|\bams\b|dryer|buffer|swatch|screw|\bpen\b|\bwheels?\b|ramps|\bcnc\b|endstop|spool$|espool|ebox|evacuum|\bvat\b|release film|wash|\bglue\b|\bkit\b|bracket|clean|detection|controller|\bF[A-Z]{2}\d{3}/i;
+
+/** 3D printers, their filament and resin, and the parts for them. */
+function kind3d(title, cats, price, own) {
+  if (/3d scan|einscan|einstar/i.test(title + cats)) return 'scanner';
+  if (own && /spare|accessor/i.test(cats) || /ucure|uwash|\blcd for\b/i.test(title)) return 'print3d-part';
+  if (/\b3d printer\b/i.test(title) && !/\bfor\b[^,|]*3d printer|\bresin$/i.test(title) && !(price <= 200) && !/screen|board|\bkit\b|nozzle/i.test(title)) return 'print3d';
+  if (own && /printers/i.test(cats)) return 'print3d';
+  if (own && /filaments|fdm materials/i.test(cats)) return PART3D.test(title) && !/filament|\b(?:pla|petg|abs|asa|tpu)\b/i.test(title) ? 'print3d-part' : 'filament';
+  if (/\bresins?\b/i.test(title) && !/resin (?:3d )?printer|\bvat\b|wash(?!able)/i.test(title) || own && /resin/i.test(cats)) return 'resin';
+  if (/\b1\.75 ?mm 3d filament|printing filament/i.test(title)) return 'filament';
+  if (PART3D.test(title)) return 'print3d-part';
+  if (/filament|\b(?:e?pla|petg|tpu|abs|asa)\b/i.test(title)) return 'filament';
+  return price > 100 ? 'print3d' : 'print3d-part';
+}
+
+function makerShop(title, cats, host, price) {
+  if (BOARDS.test(title) && !/(?:for|compatible with|with) (?:the )?(?:arduino|raspberry|esp)/i.test(title) || /raspberry|arduino compatible|esp boards|^boards|microcontrollers|development boards/i.test(cats) && !/\bsensor\b/i.test(title)) return 'maker-board';
+  const [first, then] = host === 'abelaelectronic.com' ? [title, cats] : [cats, title]; // Abela has only 11 wide departments, so its names say more
+  const dept = run(MAKER_DEPTS, cats + ' :: ' + title);
+  if (dept) return dept;
+  const kind = PRINT3D.test(title) || /3d printer|filament/i.test(cats) ? 'print3d' : run(MAKER_RULES, first) || run(MAKER_RULES, then) || 'maker-part';
+  return kind === 'print3d' ? kind3d(title, cats, price) : kind;
+}
+
+/** Chairs and desks for an office or a gaming room. Kitchen, garden, bar and hall furniture is left out. */
+function officeFurniture(title, cats) {
+  if (!/office chair|desk|gaming chair/i.test(cats) || !/\bchairs?\b|\bdesks?\b|\btables?\b|كرسي|مكتب|طاولة/i.test(title)) return false;
+  return !/sofa|banquet|bar ?stool|stool|dining|garden|kitchen|reception|massage|coffee table|folding table|\blamp\b|salon|restaurant|cafe table|table mate|medical bed/i.test(title) && (!/gardens and kitchen|stool bar|sofa/i.test(cats) || /office|manager|assistant|visitor|gaming|executive|\bdesk\b/i.test(title));
+}
+
 const run = (rules, s) => { for (const [id, yes, no] of rules) if (yes.test(s) && !no?.test(s)) return id; return null; };
 
 export function classify(item, host) {
   const title = item.title, cats = item.cats || '';
+  const maker = MAKER_HOSTS.has(host), print3d = PRINT3D_HOSTS.has(host), office = OFFICE_HOSTS.has(host);
+  if ((maker || print3d || office) && NOT_SAFE.test(title)) return null;
+  if (maker) return /\bknife\b|drone/i.test(cats) ? null : makerShop(title, cats, host, item.price);
+  if (print3d) return /hypertherm|plasma|duramax|powermax|ohmic|copperplus|cubroid/i.test(title + cats) ? null : kind3d(title, cats, item.price, true);
+  if (office) return officeFurniture(title, cats) ? 'chair' : null; // its other departments include lookalikes of well-known brands
   const coffeeShop = COFFEE_HOSTS.has(host);
   if (coffeeShop && /gift ?card|workshop|course|training|t-?shirt|tote|\bevent\b|best selling|\bcookies?\b|chocolate bar|\btea\b(?!.*coffee)|matcha|biscuit/i.test(title)) return null;
   const colour = new RegExp(`(?:${PHONEISH}|case|cover|strap|watch|bag|chair|keyboard).*coffee|coffee (?:table|brown|colou?r)|robot.*coffee`, 'i').test(title);
@@ -181,6 +237,10 @@ export function classify(item, host) {
   let t = /\bmonitor\b/i.test(title) && /\d{2,3} ?hz/i.test(title) && !/laptop|\bram\b|ryzen|core i\d|\barm\b|\bcable|projector/i.test(title) ? 'monitor'
     : /\b\d{3,4} ?w\b/i.test(title) && /modular|80 ?(?:\+|plus)/i.test(title) && !/\bcase\b|ryzen|core i\d/i.test(title) ? 'psu'
     : /access points?\b/i.test(title) && /wi-?fi|tp-link|omada|ubiquiti|ceiling/i.test(title) ? 'access-point' : run(TECH_RULES, title);
+  if (['printer', 'smart-home', 'tech', null].includes(t) && !bad) {
+    if (PRINT3D.test(title) && !/book|bottle|lamp|mouse|كتاب/i.test(title)) return kind3d(title, cats, item.price);
+    if (BOARDS.test(title) && t !== 'printer') return 'maker-board';
+  }
   if (t === 'smartwatch' && item.price < 60 && /apple watch/i.test(title)) t = 'watch-strap';
   if (t === 'game' && item.price > 130) t = /xbox|playstation|ps ?5|switch/i.test(title) ? (/\bvr/i.test(title) ? 'sim' : 'console') : null;
   if (t === 'phone' && item.price && item.price < 50 && /iphone|galaxy/i.test(title)) return null; // really a case or a part, but the shop does not say which
@@ -219,7 +279,16 @@ const BRAND_MAP = new Map(BRANDS.map(b => [brandKey(b), BRAND_FIX[b] || b]));
 const BRAND_RE = new RegExp(`(?<![a-z0-9])(${[...new Set(BRANDS)].sort((a, b) => b.length - a.length).map(b => esc(b).replace(/[ -]/g, '[ -]?')).join('|')})(?![a-z0-9])`, 'gi');
 const WEAK = /^(arctic|fellow|flair|solis|conti|nothing|creative|genius|trust|poly|ninja|deco|valve|cherry|sage|meta|eureka|patriot|glorious|galax|intel|amd|nvidia|google|microsoft|budi|xo|fury|sigma|bosch|gree|eaton|newton|xbox|playstation|nintendo)$/i;
 
+const MAKER_BRANDS = ['Raspberry Pi', 'Bambu Lab', 'Elegoo', 'Creality', 'Anycubic', 'AnkerMake', 'eSUN', 'Formlabs', 'Flashforge', 'Shining 3D', 'Pololu', 'JSUMO', "Pro'sKit", 'MECHANIC', 'SONOFF', 'Waveshare', 'Yahboom'];
+const MAKER_BRAND_OF = new Map(MAKER_BRANDS.map(b => [brandKey(b), { AnkerMake: 'Anker', SONOFF: 'Sonoff' }[b] || b]));
+
 export function brandOf(item, cat, host) {
+  // Electronics: only a brand the name starts with or the shop states. "PLA Galaxy" is a colour, not a Samsung, and "Arduino Nano" is often a compatible board.
+  if (/^maker-|^print3d|^filament$|^resin$/.test(cat)) {
+    const start = brandKey(item.title), own = MAKER_BRAND_OF.get(brandKey(String(item.brand || '')));
+    const named = [...MAKER_BRAND_OF].find(([k]) => start.startsWith(k))?.[1];
+    return named || own || (start.startsWith('bambu') ? 'Bambu Lab' : start.startsWith('anker') ? 'Anker' : null);
+  }
   if (host === 'nespresso.com') return 'Nespresso';
   if (host === 'belmio.jo') return 'Belmio';
   const own = BRAND_MAP.get(brandKey(String(item.brand || '').split(':')[0]));

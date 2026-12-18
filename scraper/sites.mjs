@@ -44,6 +44,11 @@ export const SITES = {
   'store.reach-tele.com': { type: 'sitemap', sitemap: '/sitemap.xml' },
   'kaffeinejo.com': { type: 'sitemap', include: /\/product\// },
   'iss.com.jo': { type: 'sitemap', exclude: /route=/ },
+  'abelaelectronic.com': { type: 'sitemap', include: /\/p\// },
+  'futureelectronicsjo.com': { type: 'sitemap', sitemap: '/1_en_0_sitemap.xml', include: /\/\d+-[^/]+\.html$/ },
+  'jocam3d.com': { type: 'sitemap', sitemap: '/en/sitemap.xml', include: /\/en\/products\/./ },
+  'amman3d.com': { type: 'sitemap', sitemap: '/store-products-sitemap.xml', include: /\/product-page\// },
+  'printie3d.com': { type: 'sitemap', include: /\/en\/store\/[^/?]+$/ }, // the ?variant= pages are the same item in another colour
   // General department store: only fetch the departments Rig Hub covers.
   'dumyah.com': { type: 'sitemap', max: 6000, include: /\/en\/(?=.*(coffee|espresso|computer|laptop|phone|electronic|gaming|printer|camera|audio|headphone|tablet|smart-?watch|monitor|keyboard)).+\/.+\/.+/i },
 
@@ -94,12 +99,16 @@ export const NAMES = {
   '48specialty.com': '48 Specialty', 'jo.izhiman.com': 'Izhiman', 'illyjo.com': 'illy Jordan', 'nespresso.com': 'Nespresso', 'belmio.jo': 'Belmio',
   'wholeandall.com': 'Whole and All', 'adawatonline.com': 'Adawat', 'philipsjordan.com': 'Philips Jordan', 'bambinijo.com': 'Bambini',
   'brandatjordan.com': 'Brandat', 'jafarshop.com': 'Jafar Shop', 'dumyah.com': 'Dumyah',
+  'waslleh.com': 'Waslleh', 'abelaelectronic.com': 'Abela Electronics', 'futureelectronicsjo.com': 'Future Electronics', 'jocam3d.com': 'JOCAM 3D',
+  'printie3d.com': 'PRINTie 3D', 'amman3d.com': 'Amman3D', 'carezmajo.com': 'Carezma',
 };
 
 // Shops whose terms of use forbid bots, scraping or automated data collection (checked 13 December 2026).
 // Rig Hub does not read them. To add one back, get the shop's written permission first, then remove it here.
 export const NO_BOTS = ['ammanzone.com', 'bambinijo.com', 'brandatjordan.com', 'catchyjo.net', 'compume.jo', 'dimitriscoffee.com', 'dumyah.com', 'funtouchjo.com', 'gameonjo.com', 'jafarshop.com',
   'jarirstore.com', 'jo-cell.com', 'nasertech.com', 'neboroastery.com', 'pro4card.com', 'rock-store.net', 'sammanpc.com', 'teqane.com', 'wholeandall.com', 'yellowstore.jo'];
+// Looked at on 18 December 2026 and left out on purpose: their terms forbid scraping, or copying or linking to the site without permission.
+NO_BOTS.push('thetargetjo.com', 'karaz-store-jo.com', 'ammanhardware.com', 'murjan-jo.com');
 for (const h of NO_BOTS) SITES[h] = { type: 'skip', why: 'Its terms do not allow automated collection' };
 
 export const hostOf = u => new URL(u).hostname.toLowerCase().replace(/^www\./, '');

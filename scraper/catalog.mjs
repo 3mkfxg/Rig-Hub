@@ -43,7 +43,12 @@ function signature(x) {
 export const SPEC_MUST_AGREE = ['cpu', 'cpuModel', 'gpu', 'ram', 'storage', 'size', 'capacity', 'vram', 'memory', 'speed', 'watts', 'condition', 'weight', 'platform', 'system', 'type', 'connection', 'refresh', 'length', 'chipset', 'fits', 'original', 'ports', 'radiator', 'resolution'];
 const same = (a, b) => { if (a.size !== b.size) return false; for (const v of a) if (!b.has(v)) return false; return true; };
 
+// Electronic parts have nearly the same names ("Gearmotor 100:1", "Gearmotor 150:1"), so one shop's parts are never joined and every number must agree.
+const PARTS = /^(?:maker-|print3d|filament|resin)/, PART_WORDS = /\b(?:black|white|grey|gray|silver|blue|red|green|pink|purple|gold|yellow|orange|expansion|shield|adapter|case|holder|cable)\b/gi;
+const partWords = x => x.partWords ??= new Set((x.title.match(PART_WORDS) || []).map(w => w.toLowerCase()));
+
 function conflict(a, b) {
+  if (PARTS.test(a.cat) && (a.host === b.host || !same(a.nums, b.nums) || !same(partWords(a), partWords(b)))) return true;
   if (a.brand && b.brand && a.brand !== b.brand) return true;
   for (const k of SPEC_MUST_AGREE) if (a.sp[k] && b.sp[k] && a.sp[k] !== b.sp[k]) return true;
   if ((a.sp.condition || '') !== (b.sp.condition || '')) return true;

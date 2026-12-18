@@ -2,7 +2,7 @@
 // This file can be rewritten by a program. It can also be edited by hand, but comments added below may be lost.
 //   id     never change it after publishing: browsers use it to remember what was seen or made small
 //   date   year-month-day. The page shows it as day/month/year
-//   needs  the pop-up waits until the price data has this filter. The Updates page shows the message at once
+//   needs  the pop-up waits until the price data has this filter or category. The Updates page shows the message at once
 // The text is HTML: write &amp; &lt; &gt; for & < >, and put <bdi> around English words in Arabic text.
 export const UPDATES = [
   {
@@ -90,7 +90,7 @@ export const UPDATES = [
     "id": "2026-12-ad-blocker",
     "date": "2026-12-18",
     "en": {
-      "title": "Warning from the dev 3MK F X G",
+      "title": "Update 3.0 Warning from the dev 3MK F X G",
       "text": [
         "If you have an ad blocker, please turn it on and keep it on while you use Rig Hub.",
         "We know that you want and love to support Rig Hub, but for now we are asking you not to stop your ad blocker, because the ads got out of hand."
@@ -98,10 +98,45 @@ export const UPDATES = [
       "bye": "Thank you for your support! 🤎"
     },
     "ar": {
-      "title": "تنبيه من المطوّر <bdi>3MK F X G</bdi>",
+      "title": "التحديث 3.0 تنبيه من المطوّر <bdi>3MK F X G</bdi>",
       "text": [
         "إذا كان لديك مانع إعلانات، شغّله من فضلك وأبقه يعمل أثناء استخدامك <bdi>Rig Hub</bdi>.",
         "نعرف أنك تحب دعم <bdi>Rig Hub</bdi> وتريد ذلك، لكننا نطلب منك حالياً ألّا توقف مانع الإعلانات، لأن الإعلانات خرجت عن السيطرة."
+      ],
+      "bye": "شكراً لدعمك! 🤎"
+    }
+  },
+  {
+    "id": "2026-12-maker-3d",
+    "date": "2026-12-18",
+    "needs": "filament",
+    "en": {
+      "title": "Update 3.1 Warning from the dev 3MK F X G",
+      "text": [
+        "As we said, keep your ad blocker on. The ads are still out of hand.",
+        "Here is what is new on Rig Hub:"
+      ],
+      "changes": [
+        ["Raspberry Pi &amp; Electronics", "A new section with Raspberry Pi, Arduino and ESP32 boards, sensors, motors, robot parts, electronic parts and soldering tools."],
+        ["3D printers and filament", "3D printers, filament, resin and spare parts, each with its own category. You can pick filament by material, like PLA, PETG or TPU."],
+        ["Chairs &amp; Desks", "Office chairs and desks now sit beside the gaming ones."],
+        ["7 new Jordanian shops", "Waslleh, Abela Electronics, Future Electronics, Carezma, JOCAM, PRINTie 3D and Amman3D."],
+        ["Better Arabic search", "You can search for the new items in Arabic too."]
+      ],
+      "bye": "Thank you for your support! 🤎"
+    },
+    "ar": {
+      "title": "التحديث 3.1 تنبيه من المطوّر <bdi>3MK F X G</bdi>",
+      "text": [
+        "كما قلنا، أبقِ مانع الإعلانات يعمل. الإعلانات ما زالت خارجة عن السيطرة.",
+        "هذا هو الجديد في <bdi>Rig Hub</bdi>:"
+      ],
+      "changes": [
+        ["راسبيري باي والإلكترونيات", "قسم جديد فيه لوحات <bdi>Raspberry Pi</bdi> و<bdi>Arduino</bdi> و<bdi>ESP32</bdi> وحساسات ومحركات وقطع روبوتات وقطع إلكترونية وأدوات لحام."],
+        ["طابعات ثلاثية الأبعاد وفيلامنت", "طابعات ثلاثية الأبعاد وفيلامنت وريزن وقطع غيار، ولكل منها قسم خاص. يمكنك اختيار الفيلامنت حسب المادة مثل <bdi>PLA</bdi> أو <bdi>PETG</bdi> أو <bdi>TPU</bdi>."],
+        ["الكراسي والمكاتب", "كراسي ومكاتب العمل أصبحت الآن بجانب كراسي ومكاتب الألعاب."],
+        ["7 متاجر أردنية جديدة", "<bdi>Waslleh</bdi> و<bdi>Abela Electronics</bdi> و<bdi>Future Electronics</bdi> و<bdi>Carezma</bdi> و<bdi>JOCAM</bdi> و<bdi>PRINTie 3D</bdi> و<bdi>Amman3D</bdi>."],
+        ["بحث أفضل بالعربية", "يمكنك البحث عن المنتجات الجديدة بالعربية أيضاً."]
       ],
       "bye": "شكراً لدعمك! 🤎"
     }

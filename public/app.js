@@ -131,7 +131,7 @@ function fillNews() {
 }
 /** The message from the dev, once per visitor. If the browser cannot remember that it was seen, it stays away instead of coming back every time. */
 function news() {
-  if (!NEWS || (NEWS.needs && !meta.specs[NEWS.needs])) return;
+  if (!NEWS || (NEWS.needs && !meta.specs[NEWS.needs] && !groupOf(NEWS.needs))) return;
   try {
     const seen = localStorage.getItem('righub.news'); if (seen === NEWS.id) return; localStorage.setItem('righub.news', NEWS.id);
   } catch { return; }

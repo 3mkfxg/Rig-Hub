@@ -17,8 +17,18 @@ import { siteFiles } from '../scraper/site.mjs';
 import { Engine } from '../public/engine.js';
 import { isDue, looksRight, nextMidnight, waitFor } from '../scraper/nightly.mjs';
 import fs from 'node:fs';
-import { adsOff, branchProblem } from '../scraper/publish.mjs';
+import { adsOff, branchProblem, withTestAds } from '../scraper/publish.mjs';
 import { ADS } from '../public/ads.js';
+
+test('chairs, desks and electronics land in the right category, and unsafe items are left out', () => {
+  const check = (host, list) => { for (const [title, cats, want, price = 20] of list) assert.equal(classify({ title, cats, price }, host), want, title); };
+  check('carezmajo.com', [['TESLA BLACK MANAGER CHAIR', 'Office Chair > Office Chair & Desk', 'chair'], ['DESK OFFICE A22', 'Desk Office > Office Chair & Desk > Table & Desk', 'chair'], ['BANQUET HALL CHAIR', 'Office Chair & Desk', null], ['AirPods 3 Master Copy', 'BT Speaker & Headphones', null]]);
+  check('waslleh.com', [['Raspberry Pi 5 8GB KIT', 'Raspberry Pi Boards', 'maker-board'], ['ACS712 Current Sensor Module 20A', 'Current Sensors', 'maker-sensor'], ['Pololu 30:1 Micro Metal Gearmotor', 'Geared Motors', 'maker-motor'], ['1000uF / 50V Capacitor', 'Capacitors', 'maker-part'], ['Arduino Nano ATMEGA328PB CH340 (Copy)', 'Arduino Compatible Boards', null], ['Arduino Nano ( copy )', 'Arduino Compatible Boards', null], ["Pro'skit Precision Knife PD-394A", 'knife', null]]);
+  check('abelaelectronic.com', [['Qabela V2 quadcopter drone frame', 'Robotics', null], ['High Voltage Transformer DC 3v-6v to 400kV Boost', 'Modules', null], ['SIM800L SMALLEST GSM MODULE', 'Wireless', null], ['ESP32 development board', 'Boards', 'maker-board']]);
+  check('jocam3d.com', [['Bambu Lab ABS-GF Filament 1kg', 'Filaments', 'filament'], ['Bambu Lab P1s Combo', '3D Printers', 'print3d'], ['Hotend Cooling Fan FAF007', 'Spare Parts', 'print3d-part'], ['Resin X Cast Jewelry Cast', 'Resins', 'resin'], ['Water Washable 10K Plus 3D Printer Resin', '', 'resin'], ['ANYCUBIC 2K LCD For Photon Mono Resin 3D Printer', '', 'print3d-part'], ['Swirl ring, Duramax 220857', 'Spare Parts', null]]);
+  assert.equal(brandOf({ title: 'Bambu Lab PLA Galaxy Filament 1kg' }, 'print3d', 'jocam3d.com'), 'Bambu Lab'); assert.equal(brandOf({ title: 'Arduino Uno R3 compatible' }, 'maker-board', 'waslleh.com'), null);
+  check('shop.jo', [['AnkerMake M5 3D Printer', '', 'print3d', 1099], ['Raspberry Pi 5 Starter Kit', '', 'maker-board'], ['HP LaserJet Pro Printer', '', 'printer']]);
+});
 
 test('items land in the right category', () => {
   const cases = {
@@ -130,6 +140,17 @@ test('every ad has a page that may run its code', () => {
     assert.match(read(page.slice(1) + '.html'), /<script [^>]*src="https:/, page);
     assert.ok(headers.includes(`\n${page}\n  ! Content-Security-Policy\n`), page);
   }
+});
+
+test('the test ads go into the test copy only', () => {
+  const read = name => fs.readFileSync(new URL(`../public/${name}`, import.meta.url), 'utf8');
+  const real = { html: read('index.html'), headers: read('_headers'), app: read('app.js') }, copy = withTestAds(real, ['https://ads.example/1', 'https://ads.example/2']);
+  assert.doesNotMatch(real.html, /ads\.example/); assert.match(real.headers, /script-src 'self';/);
+  assert.equal(copy.html.match(/<script data-cfasync="false" src="https:/g).length, 2);
+  assert.match(copy.headers, /script-src 'self' 'unsafe-inline'/); assert.doesNotMatch(copy.headers, /script-src 'self';/);
+  assert.notEqual(copy.app, real.app);
+  assert.deepEqual(withTestAds(real, []), real);
+  assert.throws(() => withTestAds({ ...real, html: '' }, ['https://ads.example/1']));
 });
 
 test('the extra filters read what shops write', () => {

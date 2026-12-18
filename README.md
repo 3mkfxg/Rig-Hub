@@ -2,7 +2,7 @@
 
 We help you find what you need, not what you want.
 
-Rig Hub compares prices for tech and coffee across the Jordanian shops listed in `urls.txt`. It needs Node.js 20 or newer and has no packages to install.
+Rig Hub compares prices for tech, electronics, chairs and desks, and coffee across the Jordanian shops listed in `urls.txt`. It needs Node.js 20 or newer and has no packages to install.
 
 ## Run it
 
@@ -51,6 +51,8 @@ Do not run `npm run scrape` while an automatic update is running.
 ## Shops that are not read
 
 Shops whose terms of use forbid bots or automated collection are listed in `NO_BOTS` in `scraper/sites.mjs`, and Rig Hub does not read them. Only remove one from that list after the shop gives written permission.
+
+Some shops are only read in part. `NOT_SAFE` in `scraper/classify.mjs` keeps fakes, drone parts, SIM and long-range radio transmitters, knives and high-voltage items from the electronics, 3D printing and office furniture shops off the site. From Carezma only chairs and desks are listed.
 
 ## Add a shop
 

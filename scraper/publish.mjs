@@ -1,6 +1,6 @@
 // Puts the pages online with Cloudflare Pages.
 //   npm run publish-site    the real website. Stops unless you are on the main branch and every test passes.
-//   npm run preview-site    a separate test address, with ads off. The real website is not touched.
+//   npm run preview-site    a separate test address, with the banners off. Ads listed in TEST_ADS run there only. The real website is not touched.
 // Add  -- --dry-run  to either one to do everything except the upload.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,11 +13,28 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), PROJ
 /** Why the real website must not be published from this branch, or '' when it may be. */
 export const branchProblem = branch => branch === LIVE ? '' : `You are on ${branch ? `the "${branch}" branch` : 'no branch'}. The real website is only published from "${LIVE}".`;
 
-/** The text of ads.js with ads off. Fails instead of letting real ads onto the test address. */
+/** The text of ads.js with the banners off. Fails instead of letting the real banners onto the test address. */
 export function adsOff(text) {
   const on = /^(\s*on:\s*)(true|false)\b/m;
   if (!on.test(text)) throw new Error('Could not find the "on" setting in public/ads.js');
   return text.replace(on, '$1false');
+}
+
+/** Addresses of ad scripts to try on the test address only. Empty means no ads there. */
+const TEST_ADS = [];
+/** These units load code from many changing addresses, so the test address needs looser rules than the real website. */
+const TEST_CSP = "default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; style-src 'self' 'unsafe-inline' https:; connect-src 'self' https: wss:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'";
+
+/** Changes the finished pages of the test copy so the test ads can run. Fails if a page no longer looks as expected. */
+export function withTestAds({ html, headers, app }, ads = TEST_ADS) {
+  if (!ads.length) return { html, headers, app };
+  const swap = (text, from, to) => { if (text.split(from).length !== 2) throw new Error(`Could not add the test ads: expected "${from}" once`); return text.replace(from, () => to); };
+  const csp = headers.match(/^  Content-Security-Policy: .+$/m)?.[0]; if (!csp) throw new Error('Could not add the test ads: no Content-Security-Policy in public/_headers');
+  return {
+    html: swap(html, '</body>', `${ads.map(src => `<script data-cfasync="false" src="${src}"></script>\n`).join('')}</body>`),
+    headers: swap(headers, csp, `  Content-Security-Policy: ${TEST_CSP}`),
+    app: swap(app, '${ADS.on ? `<h2>', '${true ? `<h2>'), // the privacy page must say that there are ads
+  };
 }
 
 const stop = why => { console.error(`\nNothing was published. ${why}`); process.exit(1); };
@@ -31,7 +48,12 @@ function main(preview, dryRun) {
   }
   const out = preview ? path.join(ROOT, 'dist-preview') : DIST, ads = path.join(out, 'ads.js');
   console.log('Building the website...'); buildSite(undefined, out);
-  if (preview) fs.writeFileSync(ads, adsOff(fs.readFileSync(ads, 'utf8')));
+  if (preview) {
+    fs.writeFileSync(ads, adsOff(fs.readFileSync(ads, 'utf8')));
+    const names = { html: 'index.html', headers: '_headers', app: 'app.js' }, read = name => fs.readFileSync(path.join(out, name), 'utf8');
+    const changed = withTestAds({ html: read(names.html), headers: read(names.headers), app: read(names.app) });
+    for (const k in names) fs.writeFileSync(path.join(out, names[k]), changed[k]);
+  }
 
   const command = `npx --yes wrangler@4 pages deploy ${path.basename(out)} --project-name ${PROJECT} --branch ${preview ? PREVIEW : LIVE} --commit-dirty=true`;
   if (dryRun) return console.log(`\nDry run: everything is ready and nothing was published. The upload would be:\n  ${command}`);
