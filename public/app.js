@@ -18,17 +18,24 @@ function inCart(id) { return cart.find(c => c.id === id); }
 if (store.get('saved').length) { for (const id of store.get('saved')) if (!inCart(id)) cart.push({ id, n: 1 }); cart = cart.slice(0, 60); store.set('cart', cart); store.set('saved', []); }
 // Prices live in small files next to the site. A missing file comes back as the home page, so check that it really is data.
 // The test address (npm run preview-site) shows the data it was uploaded with, so changes to the data can be tried there too.
-// Online, the nightly refresh publishes them on GitHub. If that cannot be reached, the copy stored with the site is used.
+// Online, the nightly refresh publishes them on GitHub. The copy stored with the site is used when its prices are newer (new shops were just added) or GitHub cannot be reached.
 const LOCAL = /^(localhost|127\.|10\.|192\.168\.|172\.|test\.righub\.)/.test(location.hostname), NIGHTLY = 'https://3mkfxg.github.io/Rig-Hub/data/';
 let base = LOCAL ? '/data/' : NIGHTLY;
 const engine = new Engine(async name => {
-  if (name !== 'meta.json' || base === '/data/') return readData(name);
-  try { return await readData(name); } catch (e) { if (meta) throw e; base = '/data/'; return readData(name); }
+  if (name !== 'meta.json') return readData(name);
+  const n = await newest(); base = n.at; return n.meta;
 });
-async function readData(name) {
+/** The newest prices and where they are. `checked` is when the shops were read: rebuilding old prices does not make them newer. */
+async function newest() {
+  if (LOCAL) return { at: '/data/', meta: await readData('meta.json', '/data/') };
+  const [online, own] = (await Promise.allSettled([readData('meta.json', NIGHTLY), readData('meta.json', '/data/')])).map(r => r.value);
+  if (!online && (!own || (meta && base === NIGHTLY))) throw new Error('Missing data file'); // never go back to older prices in the middle of a visit
+  return !online || own?.checked > (online.checked || 0) ? { at: '/data/', meta: own } : { at: NIGHTLY, meta: online };
+}
+async function readData(name, at = base) {
   const good = r => r.ok && /json/.test(r.headers.get('content-type') || '');
-  let r = await fetch(base + name, name === 'meta.json' ? { cache: 'no-cache' } : {});
-  if (!good(r)) r = await fetch(base + name, { cache: 'reload' }); // do not trust a wrong copy the browser may have kept
+  let r = await fetch(at + name, name === 'meta.json' ? { cache: 'no-cache' } : {});
+  if (!good(r)) r = await fetch(at + name, { cache: 'reload' }); // do not trust a wrong copy the browser may have kept
   if (!good(r)) throw Object.assign(new Error('Missing data file'), { status: 410 });
   return r.json();
 }
@@ -447,7 +454,7 @@ function clock() {
 let fresh = false;
 /** Are new prices out? Never swap the page under someone who is reading: offer a button instead. */
 async function look() {
-  const m = await readData('meta.json').catch(() => null);
+  const m = (await newest().catch(() => null))?.meta;
   if (m && m.version !== meta.version) { fresh = true; $('#show').hidden = false; say(tr('New prices are ready.')); clock(); }
 }
 $('#show').addEventListener('click', () => location.reload());

@@ -21,6 +21,8 @@ export const DIST = path.join(ROOT, 'dist');
 const quality = p => Math.min(p.o.length, 8) * 1.2 + (p.s === 1 ? 2 : p.s === 0 ? -3 : 0) + (p.i ? 1 : -2) + (p.p ? 0 : -5) + (p.b ? 0.5 : 0) + (MINOR.has(p.c) ? -2 : 0);
 
 /** Returns Map(file name -> value). Nothing is written, which keeps this easy to test. */
+/** When most shops were read. The site uses it to tell which of two copies has the newer prices. */
+const middle = list => list.sort((a, b) => a - b)[Math.floor(list.length / 2)] || 0;
 export function siteFiles(catalog) {
   const index = new Index(catalog), files = new Map(), version = catalog.built.toString(36), put = (name, value) => files.set(`data/${version}/${name}`, value);
   const order = Object.keys(GROUP_OF), list = [...catalog.products].sort((a, b) => order.indexOf(a.c) - order.indexOf(b.c) || quality(b) - quality(a) || b.f - a.f);
@@ -66,7 +68,7 @@ export function siteFiles(catalog) {
   ids.forEach((m, n) => put(`i/${n}.json`, m));
   put('home.json', index.home());
   files.set('data/meta.json', {
-    version, built: catalog.built, stats: catalog.stats, specs: SPEC_NAMES, shops: Object.fromEntries(catalog.shops.map(s => [s.host, s.name])),
+    version, built: catalog.built, checked: middle(catalog.shops.map(s => s.checked).filter(Boolean)), stats: catalog.stats, specs: SPEC_NAMES, shops: Object.fromEntries(catalog.shops.map(s => [s.host, s.name])),
     groups: GROUPS.map(g => ({ id: g.id, name: g.name, cats: g.cats.filter(([c]) => index.counts[c]).map(([id, name]) => ({ id, name, n: index.counts[id], now: index.inStock[id] || 0 })) })),
   });
   return files;

@@ -142,6 +142,15 @@ test('every ad has a page that may run its code', () => {
   }
 });
 
+test('electronics, 3D printing and desks have their own filters', () => {
+  const has = (cat, title, want, desc = '') => { const sp = specsOf({ title, desc }, cat); for (const k in want) assert.equal(sp[k] ?? null, want[k], `${title}: ${k}`); };
+  has('chair', 'FEEX Electric Height-Adjustable 140CM X101 Gaming Desk - Black', { kind: 'Desk', rise: 'Sit/stand (height adjustable)', desk: 'Gaming desk' });
+  has('chair', 'DESK OFFICE A20', { rise: 'Fixed height', desk: 'Office desk' }, 'DESK OFFICE A20 ارتفاع 75CM'); has('chair', 'Marvo DE-07 Gaming Table', { rise: null });
+  has('chair', 'Gaming Chair', { kind: 'Chair', rise: null, lumbar: 'With lower back support' }, 'Height adjustable armrests and lumbar pillow');
+  has('maker-board', 'Raspberry Pi 5 8GB RAM', { kind: 'Board', family: 'Raspberry Pi 5', onram: '8GB' }); has('maker-board', 'Raspberry Pi 5″ Touch Display 2, Portrait', { kind: 'Screen', family: 'Raspberry Pi (other)' });
+  has('maker-motor', 'Pololu 30:1 Micro Metal Gearmotor MP 6V with 12 CPR Encoder – 720 RPM', { kind: 'Gear motor', volts: '6V', spin: '300 to 999 RPM', coder: 'With encoder' });
+  has('maker-part', '220 Ohm Resistor 2W', { kind: 'Resistor' }); has('filament', 'Bambu Lab PETG Filament 1kg Black', { material: 'PETG', roll: '1 kg', finish: 'Black' }); has('print3d-part', 'Elegoo Neptune 4 pro 0.4 mm nozzle', { kind: 'Nozzle or hotend', maker: 'Elegoo' });
+});
 test('the test ads go into the test copy only', () => {
   const read = name => fs.readFileSync(new URL(`../public/${name}`, import.meta.url), 'utf8');
   const real = { html: read('index.html'), headers: read('_headers'), app: read('app.js') }, copy = withTestAds(real, ['https://ads.example/1', 'https://ads.example/2']);

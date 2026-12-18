@@ -117,6 +117,8 @@ export const UPDATES = [
         "Here is what is new on Rig Hub:"
       ],
       "changes": [
+        ["New categories", "9 new categories in the menu: boards, sensors, motors, electronic parts, tools, 3D printers, filament, resin and 3D printer parts."],
+        ["New filters", "Find things faster: sit/stand and desk type for desks, headrest and back support for chairs, board family, voltage, motor speed, 3D printer type, and filament material, colour and roll size."],
         ["Raspberry Pi &amp; Electronics", "A new section with Raspberry Pi, Arduino and ESP32 boards, sensors, motors, robot parts, electronic parts and soldering tools."],
         ["3D printers and filament", "3D printers, filament, resin and spare parts, each with its own category. You can pick filament by material, like PLA, PETG or TPU."],
         ["Chairs &amp; Desks", "Office chairs and desks now sit beside the gaming ones."],
@@ -132,6 +134,8 @@ export const UPDATES = [
         "هذا هو الجديد في <bdi>Rig Hub</bdi>:"
       ],
       "changes": [
+        ["أقسام جديدة", "9 أقسام جديدة في القائمة: لوحات وحساسات ومحركات وقطع إلكترونية وأدوات وطابعات ثلاثية الأبعاد وفيلامنت وريزن وقطع طابعات ثلاثية الأبعاد."],
+        ["فلاتر جديدة", "اعثر على ما تريد أسرع: جلوس ووقوف ونوع المكتب للمكاتب، ومسند الرأس ودعم الظهر للكراسي، وعائلة اللوحة والجهد وسرعة المحرك ونوع الطابعة ثلاثية الأبعاد، ومادة الفيلامنت ولونه ووزن البكرة."],
         ["راسبيري باي والإلكترونيات", "قسم جديد فيه لوحات <bdi>Raspberry Pi</bdi> و<bdi>Arduino</bdi> و<bdi>ESP32</bdi> وحساسات ومحركات وقطع روبوتات وقطع إلكترونية وأدوات لحام."],
         ["طابعات ثلاثية الأبعاد وفيلامنت", "طابعات ثلاثية الأبعاد وفيلامنت وريزن وقطع غيار، ولكل منها قسم خاص. يمكنك اختيار الفيلامنت حسب المادة مثل <bdi>PLA</bdi> أو <bdi>PETG</bdi> أو <bdi>TPU</bdi>."],
         ["الكراسي والمكاتب", "كراسي ومكاتب العمل أصبحت الآن بجانب كراسي ومكاتب الألعاب."],
