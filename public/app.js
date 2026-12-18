@@ -330,7 +330,7 @@ function updatesPage() {
     ${UPDATES.map((u, i, all) => `<details class="up" data-up="${u.id}" ${chosen[u.id] ?? i === all.length - 1 ? 'open' : ''}><summary><h2>${u[lang()].title}</h2></summary>
       <div class="note-in"><time datetime="${u.date}">${u.date.split('-').reverse().join('/')}</time>${message(u)}<a class="btn go" href="${INSTAGRAM}" target="_blank" rel="noopener noreferrer">${tr('Reply on Instagram')}</a></div></details>`).join('')}</div>`);
 }
-const missing = () => { titled(tr('Not found')); return `<div class="wrap page"><div class="empty"><h2>${tr('This page is not here')}</h2><p>${tr('The item may have been removed by the shop. Search for it again to see what is available now.')}</p><a class="btn go" href="/">${tr('Go to the home page')}</a></div></div>`; };
+const missing = () => { titled(tr('Not found')); return `<div class="wrap page" data-lost><div class="empty"><h2>${tr('This page is not here')}</h2><p>${tr('The item may have been removed by the shop. Search for it again to see what is available now.')}</p><a class="btn go" href="/">${tr('Go to the home page')}</a></div></div>`; };
 
 // ---------------------------------------------------------------- navigation
 async function render({ keep = false } = {}) {
@@ -340,8 +340,9 @@ async function render({ keep = false } = {}) {
   let html;
   try {
     html = path === '/' ? await home() : /^\/(c|g)\/[\w-]+$/.test(path) || path === '/search' ? await results(path, params) : /^\/p\/\w+$/.test(path) ? await product(path.slice(3)) : path === '/cart' || path === '/saved' ? await cartPage() : path === '/list' ? await listPage() : path === '/compare' ? await comparePage() : path === '/updates' ? updatesPage() : path === '/privacy' ? privacyPage() : path === '/terms' ? termsPage() : missing();
-  } catch (e) { html = e.status === 404 ? missing() : `<div class="wrap page"><div class="empty"><h2>${tr('Could not load this page')}</h2><p>${tr('The prices did not load. Check your internet connection, then try again.')}</p><button class="btn go" data-retry>${tr('Try again')}</button></div></div>`; }
+  } catch (e) { html = e.status === 404 ? missing() : `<div class="wrap page" data-lost><div class="empty"><h2>${tr('Could not load this page')}</h2><p>${tr('The prices did not load. Check your internet connection, then try again.')}</p><button class="btn go" data-retry>${tr('Try again')}</button></div></div>`; }
   if (me !== seq) return;
+  if (!html.includes(' data-lost>') && !path.startsWith('/p/')) html += `<div class="wrap">${adSlot('native')}</div>`; // product pages have it higher up, error pages have no ads
   main.innerHTML = html; main.removeAttribute('aria-busy');
   if (keep) { const f = $('#filters'); if (f) { if (opened) f.classList.add('open'); f.scrollTop = fs; for (const d of $$('details', f)) { const o = $('.opts', d); if (o) o.scrollTop = inner.get(d.dataset.f) || 0; } if (focus) $$('#filters input[data-k]').find(i => i.dataset.k === focus[0] && i.value === focus[1])?.focus({ preventScroll: true }); } say($('.head p')?.textContent || ''); }
   else { scrollTo(0, history.state?.y || 0); if (!first) main.focus({ preventScroll: true }); document.body.style.overflow = ''; }

@@ -174,7 +174,7 @@ footer { background: var(--board-2); color: var(--on-board-2); margin-top: 56px;
 @media (max-width: 560px) { .at { display: none; } #refresh .wrap { gap: 2px 10px; } #refresh { font-size: .84rem; } }
 
 /* ads */
-.ad { grid-column: 1 / -1; display: grid; justify-items: center; gap: 4px; padding-block: 12px; } .ad > span { color: var(--ink-2); font-size: .78rem; }
+.ad { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; padding-block: 12px; } .ad > span { color: var(--ink-2); font-size: .78rem; }
 .adnote { grid-column: 1 / -1; margin-block: 12px; padding: 14px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; text-align: center; font-size: .92rem; line-height: 1.5; } .adnote p { margin: 0; max-width: 62ch; margin-inline: auto; }
 .ad iframe { border: 0; display: block; max-width: 100%; } .adtest { max-width: 100%; display: grid; place-items: center; text-align: center; background: var(--panel); border: 1px dashed var(--line); color: var(--ink-2); font-size: .85rem; }
 .text { max-width: 720px; } .text h2 { font-size: 1.15rem; margin: 24px 0 6px; }

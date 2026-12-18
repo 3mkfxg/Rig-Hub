@@ -10,5 +10,5 @@ export const ADS = {
   box: { page: '', w: 300, h: 250 },      // second spot on result and product pages
   tall: { page: '', w: 160, h: 600 },    // beside the results on wide screens
   short: { page: '', w: 160, h: 300 },  // under the cart
-  native: { page: '/ad-native', w: 1280, h: 280 }, // row of ads above similar items. As wide as the page allows; ad-native.html sets the height
+  native: { page: '/ad-native', w: 1280, h: 280 }, // row of ads at the bottom of every page, and above similar items on product pages. As wide as the page allows; ad-native.html sets the height
 };
