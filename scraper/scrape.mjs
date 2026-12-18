@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { loadSites } from './sites.mjs';
 import { Client, cleanupBrowsers, sleep } from './http.mjs';
 import { KEPT } from './classify.mjs';
-import { extractProduct, links, locs, num, strip, decode, MONEY } from './extract.mjs';
+import { extractProduct, joinText, lines, links, locs, num, strip, decode, MONEY } from './extract.mjs';
 
 export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const RAW = path.join(ROOT, 'data', 'raw');
@@ -22,6 +22,7 @@ function autosave(s) { const n = Date.now(), l = lastSave.get(s.host); if (!l) l
 /** Store an item, keeping its first-seen date, previous price and price history (hist: [[from this time, price], ...], oldest first, only once a price changed). */
 export function put(state, url, item) {
   const old = state.items[url], now = Date.now(), x = { ...item, t: now, first: old?.first ?? now };
+  if (x.full === x.desc) delete x.full;
   for (const k of Object.keys(x)) if (x[k] === '' || x[k] == null) delete x[k];
   if (old?.price && x.price && old.price !== x.price) { x.prev = old.price; x.changed = now; }
   else if (old?.prev) { x.prev = old.prev; x.changed = old.changed; }
@@ -49,7 +50,7 @@ async function shopify(c, state, first) {
       const price = num(v.price), was = num(v.compare_at_price);
       put(state, `${o}/products/${p.handle}`, {
         title: strip(p.title), price, was: was > price ? was : null, currency: cur, stock: open.length > 0, image: p.images?.[0]?.src, brand: strip(p.vendor), sku: v.sku,
-        cats: strip([p.product_type, ...[].concat(p.tags || [])].filter(Boolean).join(' > ')).slice(0, 200), desc: strip(p.body_html).slice(0, KEPT), variants: vs.length > 1 ? vs.length : null,
+        cats: strip([p.product_type, ...[].concat(p.tags || [])].filter(Boolean).join(' > ')).slice(0, 200), desc: strip(p.body_html).slice(0, KEPT), full: lines(p.body_html), variants: vs.length > 1 ? vs.length : null,
       });
     }
     if (products.length < 250 || page >= 100) break;
@@ -66,7 +67,7 @@ async function woo(c, state, first) {
       const pr = p.prices || {}, f = 10 ** (pr.currency_minor_unit ?? 2), price = num(Number(pr.price) / f), reg = num(Number(pr.regular_price) / f);
       put(state, p.permalink, {
         title: strip(p.name), price, was: reg > price ? reg : null, currency: pr.currency_code || 'JOD', stock: p.is_in_stock, image: p.images?.[0]?.src, brand: strip(p.brands?.[0]?.name), sku: p.sku,
-        cats: (p.categories || []).map(x => strip(x.name)).join(' > ').slice(0, 200), desc: strip(p.short_description || p.description).slice(0, KEPT),
+        cats: (p.categories || []).map(x => strip(x.name)).join(' > ').slice(0, 200), desc: strip(p.short_description || p.description).slice(0, KEPT), full: joinText(lines(p.short_description), lines(p.description)),
       });
     }
     list = json((await c.get(`${o}/wp-json/wc/store/v1/products?per_page=100&page=${++page}`)).text);
@@ -173,7 +174,7 @@ async function acs(c, state) {
     const price = num(p.price), was = num(p.originalPrice);
     put(state, `${c.site.origin}/products?lang=en&product=${p.id}`, {
       title: strip(p.nameEn || p.nameAr), price, was: was > price ? was : null, currency: 'JOD', stock: p.inStock, image: p.images?.[0] && new URL(p.images[0], c.site.origin + '/').href,
-      brand: String(p.brand || '').replace(/^brand-/, ''), sku: p.sku, cats: String(p.category || '').replace(/^cat-/, ''), desc: strip(p.descriptionEn).slice(0, KEPT),
+      brand: String(p.brand || '').replace(/^brand-/, ''), sku: p.sku, cats: String(p.category || '').replace(/^cat-/, ''), desc: strip(p.descriptionEn).slice(0, KEPT), full: lines(p.descriptionEn),
     });
   }
   prune(state, started);

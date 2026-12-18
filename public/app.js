@@ -228,7 +228,7 @@ async function product(id) {
         <td class="num">${o.p ? `${cash(o.p)}${o.w ? ` <s class="was">${jod(o.w)}</s>` : ''}${p.offers.length > 1 ? `<div class="lane" aria-hidden="true"><i style="width:${Math.max(4, o.p / most * 100)}%"></i></div>` : ''}` : tr('On request')}</td>
         <td>${o.s === true ? `<span class="in-stock">${tr('In stock')}</span>` : o.s === false ? `<span class="out">${tr('Out of stock')}</span>` : `<span class="meta">${tr('Not stated')}</span>`}</td><td><a class="btn" href="${link(o.u)}" target="_blank" rel="noopener noreferrer" aria-label="${tr('View at {shop}', { shop: esc(shopName(o.h)) })}">${tr('View')}</a></td></tr>`).join('')}</tbody></table>
       ${p.offers.length > 1 ? `<p class="meta" style="margin-top:10px">${tr('Items are matched by name, model number and specs. Check that the version is the one you need.')}</p>` : ''}
-      ${p.desc ? `<h2 class="desc-h">${tr('Description')}</h2><p class="desc" dir="auto">${esc(p.desc)}${p.desc.length > 395 ? '...' : ''}</p>` : ''}</div></div>
+      ${p.desc ? `<h2 class="desc-h">${tr('Description')}</h2><p class="desc" dir="auto">${esc(p.desc)}</p>` : ''}</div></div>
     ${adSlot()}${adSlot('native')}<section class="sec" id="alike" data-id="${esc(id)}" style="padding-inline:0" hidden></section></div>`;
 }
 

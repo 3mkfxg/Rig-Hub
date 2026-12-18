@@ -4,7 +4,7 @@ import { GROUPS, SPEC_NAMES, classify, specsOf, brandOf, sanePrice } from '../sc
 import { SPEC_MUST_AGREE } from '../scraper/catalog.mjs';
 import { FIRST_NAMES, MORE_NAMES, shareBoards } from '../scraper/more-specs.mjs';
 import { markDeals } from '../lib/deals.mjs';
-import { num, textPrice, extractProduct } from '../scraper/extract.mjs';
+import { num, textPrice, extractProduct, fullText, joinText, lines } from '../scraper/extract.mjs';
 import { parseRobots } from '../scraper/http.mjs';
 import { oneLanguage } from '../scraper/scrape.mjs';
 import { Index } from '../lib/search.mjs';
@@ -189,6 +189,15 @@ test('best offers are far below similar items in stock', () => {
   assert.deepEqual(found([...shelf, ram('x', 115, { sp: { capacity: '16GB', memory: 'DDR5', form: 'Desktop' } })]), [], 'another size'); assert.deepEqual(found([shelf[0], ram('x', 115)]), [], 'too few to compare');
 });
 
+test('descriptions are kept whole, with their line breaks', () => {
+  assert.equal(lines('<p>One &amp; two</p><ul><li>First</li><li>• Second</li></ul><table><tr><td>Size</td><td>65"</td></tr></table>'), 'One & two\n• First\n• Second\nSize: 65"');
+  assert.equal(lines('Plain\ntext'), 'Plain\ntext'); assert.equal(lines('<p>wrapped\n source</p>'), 'wrapped source'); assert.equal(lines(null), ''); assert.equal(lines('<p>html,<br>body *</p><p>color: red !important; }</p><p>Real text</p>'), 'Real text');
+  const long = 'A very good screen for games. '.repeat(200).trim();
+  assert.equal(lines(`<p>${long}</p>`), long);
+  assert.equal(fullText(`<div id="tab-description"><h2>Description</h2><div><p>${long}</p></div></div><div>Related items</div>`, long.slice(0, 160) + '...'), long);
+  assert.equal(fullText('<div>No description here</div>', 'Short text'), 'Short text');
+  assert.equal(joinText('Comes with a cable', long), 'Comes with a cable\n\n' + long); assert.equal(joinText(long.slice(0, 80), long), long);
+});
 test('the goal timer counts down to 1/1/2031 in Jordan', () => {
   const at = s => timeLeft(Date.parse(s + '+03:00'));
   assert.deepEqual(at('2026-12-18T19:30:15'), [4, 0, 1, 6, 4, 29, 45]); assert.deepEqual(at('2027-01-01T00:00:00'), [4, 0, 0, 0, 0, 0, 0]);

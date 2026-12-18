@@ -1,8 +1,9 @@
 // Decides which Rig Hub category an item belongs to, its brand, and the specs used by the filters.
 import { FIRST_NAMES, MORE_NAMES, moreSpecs } from './more-specs.mjs';
 
-/** The shops' own text is kept up to this length. The page shows the first SHOWN letters. */
-export const KEPT = 1500, SHOWN = 400;
+/** `desc` is the shop's short text, kept up to KEPT letters and used to sort items and fill filters (some only read the first SHOWN).
+ * `full` is the whole description with its line breaks, only for showing on the product page. FULL just stops runaway pages. */
+export const KEPT = 1500, SHOWN = 400, FULL = 60000;
 
 export const GROUPS = [
   { id: 'pc-parts', name: 'PC Parts', cats: [

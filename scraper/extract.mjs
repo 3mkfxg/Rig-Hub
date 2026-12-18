@@ -1,6 +1,6 @@
 // Turns a product page into { title, price, was, stock, image, brand, sku, cats, desc }.
-import { KEPT } from './classify.mjs';
-const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '-', mdash: '-', rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', hellip: '...', trade: '', reg: '', deg: '°', times: 'x' };
+import { FULL, KEPT } from './classify.mjs';
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '-', mdash: '-', rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', hellip: '...', trade: '', reg: '', deg: '°', times: 'x', middot: '·', bull: '•', zwnj: '', zwj: '', ensp: ' ', emsp: ' ', frac12: '½', plusmn: '±', micro: 'µ', ohm: 'Ω', omega: 'ω', ge: '≥', le: '≤' };
 const cp = n => { try { return String.fromCodePoint(n); } catch { return ''; } };
 export const decode = s => String(s ?? '')
   .replace(/&#x([0-9a-f]+);/gi, (_, h) => cp(parseInt(h, 16)))
@@ -9,6 +9,44 @@ export const decode = s => String(s ?? '')
 export const strip = h => decode(decode(String(h ?? '')
   .replace(/<(script|style|svg|noscript|template)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ')))
   .replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/\s+/g, ' ').trim();
+
+/** Like strip, but keeps the line breaks of paragraphs, lists and tables. */
+export function lines(h) {
+  let s = String(h ?? ''); if (!/<[a-z]/i.test(s) && /&lt;[a-z/]/i.test(s)) s = decode(s);
+  if (!/<(?:p|br|li|div|tr|h\d)\b/i.test(s)) s = s.replace(/\r?\n/g, '\u0001'); // plain text: its own line breaks count
+  s = s.replace(/<(script|style|svg|noscript|template|button|select|form)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<br\b[^>]*>|<\/?(?:p|div|tr|table|ul|ol|h\d|section|article|dl|dt|blockquote)\b[^>]*>/gi, '\u0001').replace(/<li\b[^>]*>/gi, '\u0001• ').replace(/<\/li>/gi, '\u0001').replace(/<\/t[dh]>\s*(?=<t[dh])/gi, ': ');
+  let words = strip(s);
+  // Some shops pasted page code (CSS) into their own text.
+  if (/!important/.test(words)) words = words.replace(/[^{}\u0001]*\{[^{}]*\}/g, '\u0001').split('\u0001').filter(l => !/!important|[{}]|^\s*(?:\/\*|\[contenteditable|[.#@*:][\w(:-]|(?:html|body)\b|[a-z-]+:\s*[^\s]+;\s*$)/.test(l)).join('\u0001');
+  const out = words.split('\u0001').map(l => l.replace(/^[\s\u200b\ufeff]+|[\s\u200b\ufeff:]+$/g, (m, at) => at ? m.includes(':') ? ':' : '' : '').replace(/^• *(?=[•·▪✔✅●-])/, '')), kept = [];
+  for (const l of out) if (/[\p{L}\p{N}]/u.test(l) && l !== kept.at(-1) && !/^(?:f?rom the (?:manufacturer|brand)|play video|previous page|next page|read more|show more|رؤية المزيد)$/i.test(l)) kept.push(l);
+  return kept.join('\n').slice(0, FULL);
+}
+const flat = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+/** Two texts of one item (a summary and a description) as one, without saying anything twice. */
+export const joinText = (a, b) => !a || flat(b).includes(flat(a).slice(0, 60)) ? b : !b || flat(a).includes(flat(b).slice(0, 60)) ? a : (a + '\n\n' + b).slice(0, FULL);
+
+// Where shop pages keep the whole description, best place first. Most shops share a few page builders, so this is one list for all.
+const PLACES = [/class="electro-description/, /id="tab-description"/, /id="ProductDescriptionSystem_/, /class="full-description"/, /id="product-description-collapse"/, /id="product_full_description"/, /class="n1-desc-original"/, /class="product-extra-description/,
+  /id="descriptionTab"/, /class="tp-product-details-description/, /id="product-description"/, /class="rte pd-desc"/, /class="product attribute description"/, /class="mobile-description-tab"/, /class="blog-content card/, /class="prose max-w-none"/, /class="prose prose-lg/, /id="desc-collapse-wrapper"/,
+  /class="[^"]*line-clamp-6 description"/, /_ul\]:list-disc/, /productDetails__decsription--long-txt/, /class="product_extra-283/, /class="item-property"/, /<(?:div|section)[^>]*id="description"/, /class="tab-pane[^"]*"\s+id="overview"/].map(r => new RegExp('<[a-z][^<>]*' + r.source.replace(/^<\(.*?\)\[\^>\]\*/, '') + '[^>]*>', 'i'));
+/** The inside of the element that starts at this place. */
+function inside(html, at) {
+  const tag = html.slice(at + 1).match(/^[a-z][\w-]*/i)[0], re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'gi'); let deep = 0, from = 0, m; re.lastIndex = at;
+  while ((m = re.exec(html))) { if (!from) from = re.lastIndex; if (m[1]) deep--; else if (!m[0].endsWith('/>')) deep++; if (!deep) return html.slice(from, m.index); }
+  return '';
+}
+/** The whole description on a product page. Many shops put only a shortened one in the data made for search engines. */
+export function fullText(html, short) {
+  const page = html.replace(/<(script|style|svg|noscript|template)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' '), own = lines(short); let best = '';
+  for (const p of PLACES) { const m = p.exec(page); if (m && (best = lines(inside(page, m.index)).replace(/^(?:Description|الوصف)\n/i, '')).length > 20) break; best = ''; }
+  if (/product-details__short-description/.test(page)) best = joinText(own, best);
+  const start = flat(own).slice(0, 40);
+  if (start.length > 20) for (const m of html.matchAll(/\\?"description(?:Short)?(?:En)?\\?":\s*\\?"((?:(?!\\?"[,}])[\s\S]){60,60000})\\?"[,}]/g)) { // data the page was built from
+    const t = lines(m[1].replace(/\\+u([0-9a-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\+r/g, '').replace(/\\+n/g, '\n').replace(/\\+(["'/])/g, '$1')); if (t.length > best.length && t.length > own.length && flat(t).startsWith(start)) best = t;
+  }
+  return best.length >= own.length * 0.8 ? best : own;
+}
 
 export function num(v) {
   if (typeof v === 'number') return v > 0 ? v : null;
@@ -115,7 +153,7 @@ export function extractProduct(html, url, opt = {}) {
     stock: offer?.stock ?? stockOf(meta(html, 'product:availability').replace(/\s/g, '')) ?? (/out of stock|sold out|غير متوفر/i.test(near) ? false : /in stock|متوفر/i.test(near) ? true : null),
     image, brand: strip(text(p?.brand)), sku: strip(text(p?.mpn ?? p?.sku ?? p?.model)).slice(0, 60), gtin: strip(text(p?.gtin13 ?? p?.gtin ?? p?.gtin12)).slice(0, 20),
     cats: [strip(text(p?.category)), ...crumbs.slice(1, -1)].filter(Boolean).join(' > ').slice(0, 200),
-    desc: strip(text(p?.description) || meta(html, 'description')).slice(0, KEPT),
+    desc: strip(text(p?.description) || meta(html, 'description')).slice(0, KEPT), full: fullText(html, text(p?.description) || meta(html, 'description')),
   };
 }
 
