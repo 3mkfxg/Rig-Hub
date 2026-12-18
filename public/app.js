@@ -261,16 +261,21 @@ function setCart(next) { cart = next; store.set('cart', cart); sync(); const el 
 // ---------------------------------------------------------------- sharing a cart with a QR code, and the page it opens
 const sharedList = () => readList(location.hash);
 /** The dev's own list carries a note. It is known by a number made from its link, so any change to the list drops the note. */
-const GOAL_LIST = 950052345;
+const GOAL_LIST = 950052345, GOAL_END = Date.parse('2031-01-01T00:00:00+03:00'); // midnight in Jordan
+const goalNote = top => `<div class="goal${top ? ' top' : ''}"><p>${tr('This is the goal for the next 4 years')}</p><div class="left" role="timer">${['Days', 'Hours', 'Minutes', 'Seconds'].map(w => `<span><b></b> ${tr(w)}</span>`).join('')}</div></div>`;
+function goalClock() {
+  const s = Math.max(0, Math.floor((GOAL_END - Date.now()) / 1000)), left = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
+  for (const el of document.querySelectorAll('.goal .left')) el.querySelectorAll('b').forEach((b, i) => { b.textContent = i ? String(left[i]).padStart(2, '0') : left[i]; });
+}
 async function listPage() {
   const shared = sharedList();
   titled(tr('Shared list')); const items = shared.length ? await api('many', shared.map(c => c.id)) : [], gone = shared.length - items.length;
   const note = gone ? `<p class="meta">${gone === 1 ? tr('1 item in this list is no longer sold by any shop.') : tr('{n} items in this list are no longer sold by any shop.', { n: gone })}</p>` : '';
   if (!items.length) return `<div class="wrap page"><h1>${tr('Shared list')}</h1>${note}<div class="empty"><h2>${tr('There is nothing in this list')}</h2>${gone ? '' : `<p>${tr('The link may be incomplete. Ask for it again, or scan the QR code once more.')}</p>`}<a class="btn go" href="/">${tr('Find something')}</a></div></div>`;
-  const lines = linesOf(items, id => shared.find(c => c.id === id).n), goal = bucket(shareLink('', shared), 2 ** 32) === GOAL_LIST ? `<p class="goal">${tr('This is the goal for the next 4 years')}</p>` : '';
-  return `<div class="wrap page"><h1>${tr('Shared list')}</h1>${goal.replace('goal', 'goal top')}<p>${tr('Someone shared this list with you. Each item uses its best price today.')}</p>${note}<div class="cart"><ul>${lines.map(l => `<li>${pic(l)}${what(l)}
+  const lines = linesOf(items, id => shared.find(c => c.id === id).n), goal = bucket(shareLink('', shared), 2 ** 32) === GOAL_LIST;
+  return `<div class="wrap page"><h1>${tr('Shared list')}</h1><p>${tr('Someone shared this list with you. Each item uses its best price today.')}</p>${note}${goal ? goalNote(true) : ''}<div class="cart"><ul>${lines.map(l => `<li>${pic(l)}${what(l)}
       <span class="times"><span class="sr">${tr('Quantity')}</span> <bdi dir="ltr">&times;${l.qty}</bdi></span>${sum(l)}<button class="btn" type="button" data-cart="${l.id}" data-n="${l.qty}" aria-pressed="${!!inCart(l.id)}">${inCart(l.id) ? tr('In cart') : tr('Add to cart')}</button></li>`).join('')}</ul>
-    <aside aria-label="${tr('Cart total')}">${totals(lines, goal)}<button class="btn go" type="button" data-take="${items.map(i => i.id).join(' ')}">${tr('Add all to my cart')}</button><p class="meta" id="took" role="status" hidden></p></aside></div></div>`;
+    <aside aria-label="${tr('Cart total')}">${totals(lines, goal ? goalNote() : '')}<button class="btn go" type="button" data-take="${items.map(i => i.id).join(' ')}">${tr('Add all to my cart')}</button><p class="meta" id="took" role="status" hidden></p></aside></div></div>`;
 }
 function take(ids) {
   const r = addList(cart, sharedList().filter(c => ids.includes(c.id))); setCart(r.cart); if (!r.left) return go('/cart');
@@ -352,7 +357,7 @@ async function render({ keep = false } = {}) {
   } catch (e) { html = e.status === 404 ? missing() : `<div class="wrap page" data-lost><div class="empty"><h2>${tr('Could not load this page')}</h2><p>${tr('The prices did not load. Check your internet connection, then try again.')}</p><button class="btn go" data-retry>${tr('Try again')}</button></div></div>`; }
   if (me !== seq) return;
   if (!html.includes(' data-lost>') && !path.startsWith('/p/')) html += `<div class="wrap">${adSlot('native')}</div>`; // product pages have it higher up, error pages have no ads
-  main.innerHTML = html; main.removeAttribute('aria-busy');
+  main.innerHTML = html; main.removeAttribute('aria-busy'); goalClock();
   if (keep) { const f = $('#filters'); if (f) { if (opened) f.classList.add('open'); f.scrollTop = fs; for (const d of $$('details', f)) { const o = $('.opts', d); if (o) o.scrollTop = inner.get(d.dataset.f) || 0; } if (focus) $$('#filters input[data-k]').find(i => i.dataset.k === focus[0] && i.value === focus[1])?.focus({ preventScroll: true }); } say($('.head p')?.textContent || ''); }
   else { scrollTo(0, history.state?.y || 0); if (!first) main.focus({ preventScroll: true }); document.body.style.overflow = ''; }
   first = false; fillAlike();
@@ -484,7 +489,7 @@ async function boot() {
   try { meta = await engine.open(); } catch {
     main.innerHTML = `<div class="wrap page"><div class="empty"><h2>${tr('Could not load the prices')}</h2><p>${tr('Check your internet connection, then try again.')}</p><button class="btn go" data-retry>${tr('Try again')}</button></div></div>`; return;
   }
-  $('#menu').innerHTML = cats(); $('#refresh').hidden = false; clock(); ticking ??= setInterval(clock, 1000);
+  $('#menu').innerHTML = cats(); $('#refresh').hidden = false; clock(); ticking ??= setInterval(() => { clock(); goalClock(); }, 1000);
   history.scrollRestoration = 'manual'; await render(); sync(); news();
   (window.requestIdleCallback || setTimeout)(() => engine.table().catch(() => {})); // so the first search is instant
 }
