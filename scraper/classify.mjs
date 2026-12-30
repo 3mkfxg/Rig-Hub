@@ -1,5 +1,6 @@
 // Decides which Rig Hub category an item belongs to, its brand, and the specs used by the filters.
 import { FIRST_NAMES, MORE_NAMES, moreSpecs } from './more-specs.mjs';
+import { CHOICE_NAMES, FEATURES, addFeatures } from './features.mjs';
 
 /** `desc` is the shop's short text, kept up to KEPT letters and used to sort items and fill filters (some only read the first SHOWN).
  * `full` is the whole description with its line breaks, only for showing on the product page. FULL just stops runaway pages. */
@@ -405,8 +406,10 @@ export function specsOf(item, cat) {
     }
     case 'brewer': set('type', /french press|plunger/i.test(s) ? 'French press' : /moka|stovetop/i.test(s) ? 'Moka pot' : /aeropress/i.test(s) ? 'AeroPress' : /chemex/i.test(s) ? 'Chemex' : /cold brew/i.test(s) ? 'Cold brew' : /v60|dripper|pour/i.test(s) ? 'Pour over' : null); break;
   }
-  return moreSpecs(s, clean(s + ' ' + desc + ' '), cat, sp, [SHOWN, KEPT].some(n => desc.length >= n - 2 && desc.length <= n));
+  moreSpecs(s, clean(s + ' ' + desc + ' '), cat, sp, [SHOWN, KEPT].some(n => desc.length >= n - 2 && desc.length <= n));
+  return addFeatures(s, clean(`${s} . ${(item.full || desc).slice(0, 8000)} `), cat, sp);
 }
 
 // Which spec filters each category offers, in display order.
-export const SPEC_NAMES = { ...FIRST_NAMES, cpu: 'Processor', cpuModel: 'Processor model', gpu: 'Graphics', ram: 'RAM', storage: 'Storage', size: 'Screen size', refresh: 'Refresh rate', resolution: 'Resolution', panel: 'Panel', curved: 'Shape', vram: 'Video memory', chip: 'Chip maker', socket: 'Socket', chipset: 'Chipset', memory: 'Memory type', capacity: 'Capacity', speed: 'Speed', form: 'For', interface: 'Interface', watts: 'Power', rating: 'Efficiency', modular: 'Cabling', type: 'Type', radiator: 'Fan / radiator size', connection: 'Connection', layout: 'Layout', anc: 'Noise cancelling', length: 'Length', colour: 'Colour printing', functions: 'Functions', original: 'Original or compatible', wifi: 'Wi-Fi', ports: 'Ports', poe: 'PoE', platform: 'Platform', fits: 'Fits', network: 'Network', grinder: 'Grinder', pressure: 'Pressure', system: 'Capsule system', weight: 'Weight', roast: 'Roast', decaf: 'Decaf', origin: 'Origin', brew: 'Best for', ...MORE_NAMES, condition: 'Condition' };
+const { forCpu, ...CHOICES } = CHOICE_NAMES;
+export const SPEC_NAMES = { ...FIRST_NAMES, forCpu, cpu: 'Processor', cpuModel: 'Processor model', gpu: 'Graphics', ram: 'RAM', storage: 'Storage', size: 'Screen size', refresh: 'Refresh rate', resolution: 'Resolution', panel: 'Panel', curved: 'Shape', vram: 'Video memory', chip: 'Chip maker', socket: 'Socket', chipset: 'Chipset', memory: 'Memory type', capacity: 'Capacity', speed: 'Speed', form: 'For', interface: 'Interface', watts: 'Power', rating: 'Efficiency', modular: 'Cabling', type: 'Type', radiator: 'Fan / radiator size', connection: 'Connection', layout: 'Layout', anc: 'Noise cancelling', length: 'Length', colour: 'Colour printing', functions: 'Functions', original: 'Original or compatible', wifi: 'Wi-Fi', ports: 'Ports', poe: 'PoE', platform: 'Platform', fits: 'Fits', network: 'Network', grinder: 'Grinder', pressure: 'Pressure', system: 'Capsule system', weight: 'Weight', roast: 'Roast', decaf: 'Decaf', origin: 'Origin', brew: 'Best for', ...MORE_NAMES, ...CHOICES, ...Object.fromEntries(Object.entries(FEATURES).map(([k, [name]]) => [k, name])), discount: 'Discount', condition: 'Condition' };

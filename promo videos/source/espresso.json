@@ -1,0 +1,14 @@
+{
+  "nick": "Espresso", "nickAr": "إسبريسو", "use": "1080p gaming PC", "date": "27 Dec 2026", "total": 907.95,
+  "parts": [
+    { "key": "board",  "kind": "Motherboard",    "name": "MSI B550M-A PRO",       "price": 99 },
+    { "key": "cpu",    "kind": "Processor",      "name": "Ryzen 5 5600",          "price": 109 },
+    { "key": "ram",    "kind": "Memory",         "name": "G.SKILL Flare X 16GB",  "price": 65 },
+    { "key": "ssd",    "kind": "Storage",        "name": "Kingston NV3 1TB",      "price": 112 },
+    { "key": "cooler", "kind": "CPU cooler",     "name": "DeepCool AG400 LED",    "price": 19 },
+    { "key": "case",   "kind": "Case",           "name": "darkFlash DB330M",      "price": 34.95 },
+    { "key": "psu",    "kind": "Power supply",   "name": "GameMax GE-650",        "price": 42 },
+    { "key": "gpu",    "kind": "Graphics card",  "name": "ASUS Dual RTX 5060",    "price": 409 },
+    { "key": "wifi",   "kind": "Wi-Fi",          "name": "TP-Link Archer T3U Plus", "price": 18 }
+  ]
+}

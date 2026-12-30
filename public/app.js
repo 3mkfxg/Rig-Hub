@@ -5,6 +5,7 @@ import { INSTAGRAM, NEWS, THANKS, UPDATES } from './news.js';
 import { cartTotal, counts, fileName, lineTotal, toText, toXlsx } from './cart.js';
 import { LIST_MAX, addList, readList, shareLink, timeLeft } from './share.js';
 import { qr } from './qr.js';
+import { CPUS, GPUS, LISTS, PSU_SIZES, QUALITY, SCREENS, SETUP, UPSCALE, cardName, check, cheapest, intelGen, partName, powerFor, swaps } from './rig.js';
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const link = u => /^https?:\/\//i.test(u || '') ? esc(u) : '#';
@@ -102,12 +103,34 @@ function adSlot(kind) {
   const inside = ADS.on && !test ? `<iframe title="${tr('Advertisement')}" src="${size.page}" width="${size.w}" height="${size.h}" loading="lazy" scrolling="no" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>` : `<div class="adtest" style="width:${size.w}px;height:${size.h}px">Ad space ${size.w} x ${size.h}. Only you see this.</div>`;
   return `<aside class="ad" aria-label="${tr('Advertisement')}"><span>${tr('Ad')}</span>${inside}</aside>`;
 }
-/** When an ad blocker stops a banner, its space shows a short thank-you note instead (once a page); further blocked spaces close up.
+/** When an ad blocker stops a banner, its space closes up and the heart breaks. On the home page a speech bubble then comes out of the heart.
  * Blocked means: the frame was hidden, its page could not load, or the ad script failed (ad-*.html sets adBlocked). */
 /** Hearts are drawn, not emoji, so they are the same brown on every device. */
 const brown = s => s.replaceAll('🤎', '<svg class="mini" viewBox="0 0 24 24" aria-hidden="true"><use href="#hp"/></svg>');
 const PLEA = () => `<strong>${tr('Rig Hub is free for everyone.')}</strong> ${tr('3MK F X G made it and keeps it free. As a thank-you, please turn off your ad blocker for {site}, so Rig Hub can stay free. 🤎', { site: location.hostname })}`;
-const AD_NOTE = () => brown(`<aside class="adnote" aria-label="${tr('A note from Rig Hub')}"><p>${PLEA()}</p></aside>`);
+/** The speech bubble of the broken heart. It opens by itself once every time the site is loaded, on the home page, for 5 seconds. A click on the broken heart opens it until the next click. */
+let bubbled = false, bubbleTimer, blocked = false;
+function hideBubble() { clearTimeout(bubbleTimer); $('#bubble').hidden = true; }
+function showBubble(ms) {
+  const b = $('#bubble'); clearTimeout(bubbleTimer);
+  b.innerHTML = brown(`<p>${PLEA()}</p>`); b.setAttribute('aria-label', tr('A note from Rig Hub')); b.hidden = false; placeBubble();
+  if (ms) bubbleTimer = setTimeout(hideBubble, ms);
+}
+/** Puts the bubble under the heart, with its tip on the heart. */
+function placeBubble() {
+  const b = $('#bubble'); if (b.hidden) return;
+  const h = $('#heart').getBoundingClientRect(), top = $('#top').getBoundingClientRect(), mid = h.left + h.width / 2;
+  const left = Math.max(12, Math.min(mid - b.offsetWidth / 3, document.documentElement.clientWidth - b.offsetWidth - 12));
+  b.style.left = left + 'px'; b.style.top = h.bottom - top.top + 10 + 'px'; b.style.setProperty('--tip', mid - left + 'px');
+}
+function greetBubble() {
+  if (bubbled || location.pathname !== '/' || !ADS.askToAllow) return;
+  const open = $('dialog[open]'); if (open) return open.addEventListener('close', greetBubble, { once: true }); // a pop-up covers the heart, so wait for it
+  bubbled = true; showBubble(5000);
+}
+addEventListener('click', e => { if (!e.target.closest?.('#bubble, #heart')) hideBubble(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') hideBubble(); });
+addEventListener('resize', placeBubble);
 function adBlocked(f) {
   if (!f.offsetHeight) return true;
   try { const d = f.contentDocument; return !d || !d.querySelector('script[src^="https://"]') || !!f.contentWindow.adBlocked; } catch { return true; }
@@ -121,16 +144,17 @@ function heart(state) {
   try { localStorage.setItem('adHeart', state); } catch {}
 }
 try { heart(localStorage.getItem('adHeart')); } catch {}
-/** Clicking the heart opens a note in the middle of the screen: the request to allow ads, or one of these thank-yous at random. */
+/** Clicking the whole heart opens one of these thank-yous at random in the middle of the screen. Clicking the broken one opens its speech bubble. */
 let lastThanks = -1;
 $('#heart').addEventListener('click', () => {
-  const d = $('#love'), broken = $('#heart').classList.contains('broken');
-  let i; do i = Math.floor(Math.random() * THANKS.length); while (i === lastThanks); if (!broken) lastThanks = i;
-  $('#love-text').innerHTML = brown(broken ? PLEA() : tr(THANKS[i]));
-  d.classList.toggle('broken', broken); d.showModal();
+  if ($('#heart').classList.contains('broken')) return $('#bubble').hidden ? showBubble() : hideBubble();
+  const d = $('#love');
+  let i; do i = Math.floor(Math.random() * THANKS.length); while (i === lastThanks); lastThanks = i;
+  $('#love-text').innerHTML = brown(tr(THANKS[i]));
+  d.showModal();
 });
 /** What a message says, in the language of the site. */
-const message = u => { const n = u[lang()]; return `${n.text.map(p => `<p>${p}</p>`).join('')}${n.changes ? `<ul>${n.changes.map(([name, what]) => `<li><strong>${name}</strong>${what}</li>`).join('')}</ul>` : ''}${n.bye ? `<p>${n.bye}</p>` : ''}`; };
+const message = u => { const n = u[lang()], put = p => u.link ? p.replace('{}', () => `<a class="btn go" href="${u.link.href}" data-close-love>${u.link[lang()]}</a>`) : p; return `${n.text.map(p => `<p>${put(p)}</p>`).join('')}${n.changes ? `<ul>${n.changes.map(([name, what]) => `<li><strong>${name}</strong>${what}</li>`).join('')}</ul>` : ''}${n.bye ? `<p>${n.bye}</p>` : ''}`; };
 /** A button that switches the language. It is written in the language it switches to. */
 const langButton = cls => { const to = lang() === 'en' ? 'ar' : 'en'; return `<button class="${cls}" type="button" data-lang="${to}" lang="${to}">${to === 'ar' ? 'العربية' : 'English'}</button>`; };
 function fillNews() {
@@ -154,9 +178,8 @@ document.addEventListener('load', e => {
   const f = e.target; if (!f.matches?.('.ad iframe')) return;
   setTimeout(() => {
     const slot = f.closest('.ad'); if (!slot?.isConnected) return;
-    if (!adBlocked(f)) return heart($('.adnote') ? 'broken' : 'whole');
-    heart('broken');
-    if (!ADS.askToAllow || $('.adnote')) slot.remove(); else slot.outerHTML = AD_NOTE();
+    if (!adBlocked(f)) return heart(blocked ? 'broken' : 'whole');
+    blocked = true; slot.remove(); heart('broken'); greetBubble();
   }, 3000);
 }, true);
 async function fillAlike() {
@@ -172,8 +195,10 @@ async function home() {
   return `<section class="hero"><div class="wrap"><div class="say">${SAY()}
       <p>${tr('One search across {shops} shops in Jordan. {items} tech and coffee items, with the prices side by side.', { shops: meta.stats.shops, items: count(meta.stats.products) })}</p>
       <div class="picks">${[['laptop', tr('Laptops')], ['gpu', tr('Graphics cards')], ['phone', tr('Smartphones')], ['espresso', tr('Espresso machines')], ['beans', tr('Coffee beans')]].filter(([c]) => groupOf(c)).map(([c, n]) => `<a href="/c/${c}">${n}</a>`).join('')}</div></div><div class="art">${ART}</div>${PAUSE()}</div></section>
+    <div class="wrap">${adSlot()}</div>
     ${sec(tr('Best offers right now'), tr('In stock, and much cheaper than similar items usually cost in Jordan. Confirm a very low price with the shop before you go.'), h.deals || [], `<a href="/search?deal=1&sort=deal">${tr('See all best offers')}</a>`)}
     ${sec(tr('Same item, very different price'), tr('In stock at three or more shops. The gap is what you save by choosing the cheapest.'), h.gaps, `<a href="/search?multi=1&sort=gap">${tr('See all price gaps')}</a>`)}
+    <div class="wrap">${adSlot('box')}</div>
     ${sec(tr('Coffee corner'), tr('Machines, grinders, beans and brewing gear.'), h.coffee, `<a href="/g/coffee-machines">${tr('All coffee machines')}</a>`)}
     <div class="wrap">${adSlot()}</div>
     ${sec(tr('Prices that just dropped'), tr('Cheaper than the last time Rig Hub checked.'), h.drops)}
@@ -188,13 +213,16 @@ async function results(path, params) {
   const r = await api('search', searchParams(api1)), f = r.facets, q = params.get('q') || '', sel = k => (params.get(k) || '').split('~').filter(Boolean);
   const title = kind === 'c' ? catName(id) : kind === 'g' ? tr(meta.groups.find(g => g.id === id).name) : q ? tr('Results for "{q}"', { q }) : tr('All items');
   titled(title);
-  const box = (key, name, values, label = x => x, open = false, find = false) => {
-    const on = sel(key), list = [...on.filter(v => !values.some(([x]) => x === v)).map(v => [v, 0]), ...values]; if (list.length < 2 && !on.length) return '';
+  const box = (key, name, values, label = x => x, open = false, find = false, single = false) => {
+    const on = sel(key), list = [...on.filter(v => !values.some(([x]) => x === v)).map(v => [v, 0]), ...values]; if (list.length < (single ? 1 : 2) && !on.length) return '';
     return `<details data-f="${esc(key)}" ${openGroups.get(key) ?? (open || on.length) ? 'open' : ''}><summary>${name}</summary>${find && list.length > 9 ? `<input class="find" type="search" aria-label="${tr('Find {name}', { name: name.toLowerCase() })}" placeholder="${tr('Find {name}', { name: name.toLowerCase() })}">` : ''}<div class="opts">${list.map(([v, n]) => `<label class="opt"><input type="checkbox" data-k="${esc(key)}" value="${esc(v)}" ${on.includes(v) ? 'checked' : ''}><span dir="auto">${esc(label(v))}</span><i>${count(n)}</i></label>`).join('')}</div></details>`;
   };
   const inStock = params.get('stock') !== '0'; // on unless the visitor turns it off
   const flag = (k, name, n) => n || params.get(k) || k === 'stock' ? `<label class="opt"><input type="checkbox" data-flag="${k}" ${(k === 'stock' ? inStock : params.get(k) === '1') ? 'checked' : ''}><span>${name}</span><i>${count(n)}</i></label>` : '';
-  const lo = params.get('min'), hi = params.get('max'), top = Math.max(1, ...(f.price?.bins || [])), specs = f.specs.map((s, i) => box('s.' + s.key, tr(s.name), s.values, x => value(s.key, x), i < 6));
+  const lo = params.get('min'), hi = params.get('max'), top = Math.max(1, ...(f.price?.bins || [])), small = new Set(meta.features), specs = f.specs.filter(s => !small.has(s.key)).map((s, i) => box('s.' + s.key, tr(s.name), s.values, x => value(s.key, x), i < 6, false, true)).filter(Boolean);
+  // Everything an item has or does not have (Wi-Fi, Bluetooth, touch screen...) is in one box. Ticking two shows the items that have both.
+  const yes = f.specs.filter(s => small.has(s.key)).flatMap(s => { const on = sel('s.' + s.key); return [...on.filter(v => !s.values.some(([x]) => x === v)).map(v => [s.key, v, 0, true]), ...s.values.map(([v, n]) => [s.key, v, n, on.includes(v)])]; }).sort((a, b) => b[2] - a[2]);
+  const features = yes.length ? `<details data-f="features" ${openGroups.get('features') ?? true ? 'open' : ''}><summary>${tr('Features')}</summary>${yes.length > 9 ? `<input class="find" type="search" aria-label="${tr('Find a feature')}" placeholder="${tr('Find a feature')}">` : ''}<div class="opts">${yes.map(([k, v, n, on]) => `<label class="opt"><input type="checkbox" data-k="s.${esc(k)}" value="${esc(v)}" ${on ? 'checked' : ''}><span dir="auto">${esc(value(k, v))}</span><i>${count(n)}</i></label>`).join('')}</div></details>` : '';
   const chips = [];
   for (const [k, v] of params) { if (['q', 'sort', 'page'].includes(k)) continue; if (k === 'stock') { if (!inStock) chips.push([k, '', tr('Out of stock shown too')]); } else if (['multi', 'sale', 'deal'].includes(k)) chips.push([k, '', { multi: tr('Sold by 2+ shops'), sale: tr('On sale'), deal: tr('Best offers') }[k]]); else if (k === 'min') chips.push([k, '', tr('From {price}', { price: `${v} ${tr('JOD')}` })]); else if (k === 'max') chips.push([k, '', tr('Up to {price}', { price: `${v} ${tr('JOD')}` })]); else for (const x of sel(k)) chips.push([k, x, k === 'shop' ? shopName(x) : k === 'cat' ? catName(x) : k.startsWith('s.') ? value(k.slice(2), x) : x]); }
   const g = kind === 'c' && groupOf(id), more = `${f.hidden === 1 ? tr('1 more item is out of stock, or the shop does not say.') : tr('{n} more items are out of stock, or the shop does not say.', { n: count(f.hidden) })} <a href="${esc(at(path, params, { stock: 0, page: null }))}">${f.hidden === 1 ? tr('Show it too') : tr('Show them too')}</a>`;
@@ -202,23 +230,23 @@ async function results(path, params) {
       <div style="padding-bottom:10px">${flag('stock', tr('In stock'), f.stock)}${flag('deal', tr('Best offers'), f.deal)}${flag('multi', tr('Sold by 2 or more shops'), f.multi)}${flag('sale', tr('On sale'), f.sale)}</div>
       ${f.price || lo || hi ? `<details data-f="price" ${openGroups.get('price') ?? true ? 'open' : ''}><summary>${tr('Price')}</summary>${f.price?.bins.length ? `<div class="bins" aria-hidden="true">${f.price.bins.map(n => `<i class="${n ? 'on' : ''}" style="height:${Math.max(4, Math.sqrt(n / top) * 100)}%"></i>`).join('')}</div>` : ''}
         <form class="pricef" id="pricef"><label>${tr('From')}<input name="min" inputmode="decimal" value="${esc(lo)}" placeholder="${f.price?.min ?? 0}"></label><label>${tr('To')}<input name="max" inputmode="decimal" value="${esc(hi)}" placeholder="${f.price?.max ?? ''}"></label><button class="btn">${tr('Apply')}</button></form></details>` : ''}
-      ${kind === 'c' ? '' : box('cat', tr('Category'), f.cat, catName, true, true)}${specs.slice(0, 6).join('')}${box('brand', tr('Brand'), f.brand, x => x, true, true)}${specs.slice(6).join('')}${box('shop', tr('Shop'), f.shop, shopName, false, true)}</aside>
+      ${kind === 'c' ? '' : box('cat', tr('Category'), f.cat, catName, true, true)}${specs.slice(0, 2).join('')}${features}${specs.slice(2, 6).join('')}${box('brand', tr('Brand'), f.brand, x => x, true, true)}${specs.slice(6).join('')}${box('shop', tr('Shop'), f.shop, shopName, false, true)}</aside>
     <section><div class="crumbs"><a href="/">${tr('Home')}</a>${g ? `<a href="/g/${g.id}">${tr(g.name)}</a>` : ''}</div>
       <div class="head"><div><h1 dir="auto">${esc(title)}</h1><p>${plural(r.total, 'item')}${q && kind !== 'search' ? ` ${tr('matching "{q}"', { q: esc(q) })}` : ''}</p></div>
       <div class="tools"><button class="btn" id="openf" type="button">${tr('Filters')}${chips.length ? ` (${chips.length})` : ''}</button><label class="sr" for="sort">${tr('Sort by')}</label><select id="sort">${Object.entries(SORTS).map(([k, n]) => `<option value="${k}" ${(params.get('sort') || 'best') === k ? 'selected' : ''}>${tr(n)}</option>`).join('')}</select></div></div>
       ${r.corrected ? `<p class="note">${tr('No exact match, so this shows results for {words}.', { words: `<strong>${esc(r.corrected)}</strong>` })}</p>` : ''}
       <div class="chips">${chips.map(([k, v, n]) => `<button data-rm="${esc(k)}" data-v="${esc(v)}" aria-label="${tr('Remove filter {name}', { name: esc(n) })}"><bdi>${esc(n)}</bdi></button>`).join('')}${chips.length > 1 ? `<button class="clear" data-clear>${tr('Clear all')}</button>` : ''}</div>
       ${r.items.length && r.page === r.pages && f.hidden ? `<p class="note">${more}</p>` : ''}
-      ${r.items.length ? `<div class="grid">${r.items.map((p, i) => (i === 12 ? adSlot() : i === 24 ? adSlot('box') : '') + card(p)).join('')}</div>` : `<div class="empty"><h2>${f.hidden ? tr('Nothing in stock right now') : tr('Nothing matches')}</h2><p>${f.hidden ? more : chips.length ? tr('Remove a filter or two to see more items.') : tr('Try fewer words, a brand name, or the model number.')}</p>${chips.length ? `<button class="btn go" data-clear>${tr('Clear all filters')}</button>` : `<a class="btn go" href="/">${tr('Browse categories')}</a>`}</div>`}
+      ${r.items.length ? `<div class="grid">${r.items.map((p, i) => (i && i % 12 === 0 ? adSlot(i % 24 ? '' : 'box') : '') + card(p)).join('')}</div>` : `<div class="empty"><h2>${f.hidden ? tr('Nothing in stock right now') : tr('Nothing matches')}</h2><p>${f.hidden ? more : chips.length ? tr('Remove a filter or two to see more items.') : tr('Try fewer words, a brand name, or the model number.')}</p>${chips.length ? `<button class="btn go" data-clear>${tr('Clear all filters')}</button>` : `<a class="btn go" href="/">${tr('Browse categories')}</a>`}</div>`}
       ${r.pages > 1 ? `<div class="pager">${r.page > 1 ? `<a class="btn" href="${at(path, params, { page: r.page > 2 ? r.page - 1 : null })}">${tr('Previous')}</a>` : ''}<span>${tr('Page {a} of {b}', { a: count(r.page), b: count(r.pages) })}</span>${r.page < r.pages ? `<a class="btn" href="${at(path, params, { page: r.page + 1 })}">${tr('Next')}</a>` : ''}</div>` : ''}</section>${r.items.length > 8 && innerWidth >= 1370 ? `<div class="rail">${adSlot('tall')}</div>` : ''}</div>`;
 }
 const at = (path, params, change) => { const p = new URLSearchParams(params); for (const [k, v] of Object.entries(change)) v == null || v === '' ? p.delete(k) : p.set(k, v); const s = p.toString(); return path + (s ? '?' + s : ''); };
 
 async function product(id) {
   const p = await api('product', id); titled(p.title);
-  const live = p.offers.filter(o => o.p && o.s !== false), best = live[0] || p.offers.find(o => o.p) || p.offers[0], most = Math.max(...p.offers.map(o => o.p || 0)), g = groupOf(p.cat), specs = Object.entries(p.specs), dear = Math.max(...live.map(o => o.p), 0);
-  return `<div class="wrap"><div class="prod"><div class="pics">${pic(p, false)}<div class="two">${toggles(p)}</div></div>
-    <div class="more">${specs.length ? `<h2>${tr('Key specs')}</h2><dl class="specs">${specs.map(([k, v]) => `<div><dt>${esc(tr(meta.specs[k] || k))}</dt><dd><bdi>${esc(value(k, v))}</bdi></dd></div>`).join('')}</dl>` : ''}
+  const live = p.offers.filter(o => o.p && o.s !== false), best = live[0] || p.offers.find(o => o.p) || p.offers[0], most = Math.max(...p.offers.map(o => o.p || 0)), g = groupOf(p.cat), small = new Set(meta.features), specs = Object.entries(p.specs).filter(([k]) => !small.has(k)), has = Object.entries(p.specs).filter(([k]) => small.has(k)).map(([k, v]) => value(k, v)), dear = Math.max(...live.map(o => o.p), 0);
+  return `<div class="wrap"><div class="prod"><div class="pics">${pic(p, false)}<div class="two">${toggles(p)}</div>${partName(p.cat, p.specs) ? `<a class="btn rig-link" href="${at('/rig', '', { [p.cat]: partName(p.cat, p.specs) })}">${tr('Check it with Rig AI')}</a>` : ''}</div>
+    <div class="more">${specs.length || has.length ? `<h2>${tr('Key specs')}</h2><dl class="specs">${specs.map(([k, v]) => `<div><dt>${esc(tr(meta.specs[k] || k))}</dt><dd><bdi>${esc(value(k, v))}</bdi></dd></div>`).join('')}</dl>${has.length ? `<h2 class="hasname">${tr('Features')}</h2><ul class="has">${has.map(v => `<li><bdi>${esc(v)}</bdi></li>`).join('')}</ul>` : ''}` : ''}
       ${adSlot('box')}</div>
     <div class="info"><div class="crumbs"><a href="/">${tr('Home')}</a><a href="/g/${g.id}">${tr(g.name)}</a><a href="/c/${p.cat}">${catName(p.cat)}</a></div><h1 dir="auto">${esc(p.title)}</h1>
       ${p.brand ? `<p class="meta" style="margin-top:8px">${tr('Brand')}: <a href="${at('/c/' + p.cat, '', { brand: p.brand })}">${esc(p.brand)}</a></p>` : ''}
@@ -243,7 +271,7 @@ function totals(lines, note = '') {
 }
 async function cartPage() {
   titled(tr('Cart')); cartItems = cart.length ? await api('many', cart.map(c => c.id)) : [];
-  return `<div class="wrap page" id="cart">${cartHtml()}</div>${cartItems.length ? adSlot('short') : ''}`; // outside #cart, so changing a quantity does not reload the ad
+  return `<div class="wrap page" id="cart">${cartHtml()}</div>${await rigInCart()}${cartItems.length ? adSlot('short') : ''}`; // outside #cart, so changing a quantity does not reload the ad
 }
 function cartHtml() {
   cartItems = cartItems.filter(p => inCart(p.id));
@@ -256,7 +284,7 @@ function cartHtml() {
     <aside aria-label="${tr('Cart total')}">${totals(lines)}
       <button class="btn" type="button" data-share>${tr('Share with a QR code')}</button><button class="btn go" type="button" data-file="xlsx">${tr('Download Excel (.xlsx)')}</button><button class="btn" type="button" data-file="txt">${tr('Download text (.txt)')}</button><button class="plain" type="button" data-empty>${tr('Empty cart')}</button></aside></div>`;
 }
-function setCart(next) { cart = next; store.set('cart', cart); sync(); const el = $('#cart'); if (el) el.innerHTML = cartHtml(); }
+function setCart(next) { cart = next; store.set('cart', cart); sync(); const el = $('#cart'); if (el) { el.innerHTML = cartHtml(); rigFollowsCart(); } }
 
 // ---------------------------------------------------------------- sharing a cart with a QR code, and the page it opens
 const sharedList = () => readList(location.hash);
@@ -315,7 +343,7 @@ async function comparePage() {
   const keys = Object.keys(meta.specs).filter(k => items.some(i => i.specs[k])), low = Math.min(...items.map(i => i.price ?? Infinity));
   const row = (name, f) => { const v = items.map(f); return `<tr class="${new Set(v).size > 1 ? 'diff' : ''}"><th scope="row">${name}</th>${v.map(x => `<td>${x}</td>`).join('')}</tr>`; };
   return `<div class="wrap page"><h1>${tr('Compare')}</h1><p>${tr('Shaded rows are where these items differ.')}</p><div class="scroll"><table class="cmp"><tbody><tr><th scope="row"><span class="sr">${tr('Item')}</span></th>${items.map(i => `<td>${pic(i)}<a href="/p/${i.id}" dir="auto"><strong>${esc(i.title)}</strong></a><br><button class="btn" style="margin-top:10px" data-cmp="${i.id}" aria-pressed="true">${tr('Remove')}</button></td>`).join('')}</tr>
-    ${row(tr('Best price'), i => i.price ? `<strong class="${i.price === low ? 'low' : ''}">${cash(i.price)}</strong>` : tr('On request'))}${row(tr('Cheapest at'), i => `<a href="${link(i.url)}" target="_blank" rel="noopener noreferrer">${esc(shopName(i.shop))}</a>`)}${row(tr('Shops'), i => i.shops)}${row(tr('Stock'), i => i.stock === 1 ? tr('In stock') : i.stock === 0 ? tr('Out of stock') : tr('Not stated'))}${row(tr('Brand'), i => esc(i.brand || tr('Not stated')))}${keys.map(k => row(esc(tr(meta.specs[k])), i => i.specs[k] ? `<bdi>${esc(value(k, i.specs[k]))}</bdi>` : tr('Not stated'))).join('')}</tbody></table></div></div>`;
+    ${row(tr('Best price'), i => i.price ? `<strong class="${i.price === low ? 'low' : ''}">${cash(i.price)}</strong>` : tr('On request'))}${row(tr('Cheapest at'), i => `<a href="${link(i.url)}" target="_blank" rel="noopener noreferrer">${esc(shopName(i.shop))}</a>`)}${row(tr('Shops'), i => i.shops)}${row(tr('Stock'), i => i.stock === 1 ? tr('In stock') : i.stock === 0 ? tr('Out of stock') : tr('Not stated'))}${row(tr('Brand'), i => esc(i.brand || tr('Not stated')))}${keys.map(k => row(esc(tr(meta.specs[k])), i => i.specs[k] ? `<bdi>${esc(i.specs[k] === meta.specs[k] ? tr('Yes') : value(k, i.specs[k]))}</bdi>` : tr('Not stated'))).join('')}</tbody></table></div></div>`;
 }
 function privacyPage() {
   titled(tr('Privacy'));
@@ -346,6 +374,106 @@ function updatesPage() {
 }
 const missing = () => { titled(tr('Not found')); return `<div class="wrap page" data-lost><div class="empty"><h2>${tr('This page is not here')}</h2><p>${tr('The item may have been removed by the shop. Search for it again to see what is available now.')}</p><a class="btn go" href="/">${tr('Go to the home page')}</a></div></div>`; };
 
+// ---------------------------------------------------------------- Rig AI: which parts fit together, and the frames to expect (the sums are in rig.js)
+const RIG_CATS = ['motherboard', 'ram', 'ssd', 'hdd', 'psu', 'case', 'cooling'];
+let rig = { cpu: '', gpu: '', ...SETUP }, rigPrices = null, rigCart = [];
+async function loadRig(params) {
+  const [cpu, gpu, items] = await Promise.all([api('priced', 'cpu'), api('priced', 'gpu'), cart.length ? api('many', cart.map(c => c.id)) : []]);
+  rigPrices = { cpu: cheapest('cpu', cpu), gpu: cheapest('gpu', gpu) }; rigCart = items;
+  for (const part of ['cpu', 'gpu']) { // the cheapest offers get their name and link
+    const offers = Object.values(rigPrices[part]).flatMap(o => o.second ? [o, o.second] : [o]), cards = await engine.cards(offers.map(o => o.n)); offers.forEach((o, i) => { o.card = cards[i]; o.id = cards[i].id; });
+  }
+  const pick = (part, all) => { const v = part === 'gpu' ? cardName(params.get(part)) : params.get(part); return Object.hasOwn(all, v || '') ? v : rigFromCart(part); };
+  rig = { cpu: pick('cpu', CPUS), gpu: pick('gpu', GPUS), ...Object.fromEntries(Object.entries(RIG_CHOICES).map(([k, all]) => [k, all.includes(params.get(k)) ? params.get(k) : rig[k]])) }; // the settings stay as chosen during a visit
+}
+const rigFromCart = part => rigCart.filter(p => p.cat === part && inCart(p.id)).map(p => partName(part, p.specs)).find(Boolean) || '';
+async function rigPage(params) {
+  titled('Rig AI'); await loadRig(params);
+  return `<div class="wrap page rig" id="rig">${rigHtml()}</div>`; // outside the ads, so another choice does not reload them
+}
+/** The same check under the cart, once there is a processor or a graphics card in it. */
+async function rigInCart() {
+  if (!cartItems.some(p => partName(p.cat, p.specs))) return '';
+  try { await loadRig(new URLSearchParams()); } catch { return ''; } // the cart must open even when Rig AI cannot
+  return `<section class="wrap page rig" id="rig" data-in-cart>${rigHtml(true)}</section>`;
+}
+/** The cart changed on the cart page: check what is in it now. */
+function rigFollowsCart() {
+  const el = $('#rig[data-in-cart]'); if (!el) return;
+  rig = { ...rig, cpu: rigFromCart('cpu'), gpu: rigFromCart('gpu') }; el.hidden = !rig.cpu && !rig.gpu; el.innerHTML = rigHtml(true);
+}
+/** Put a suggested part in the cart in place of the one that is there. */
+function swapPart(part, id) {
+  const old = rigCart.filter(p => p.cat === part && partName(part, p.specs) === rig[part]).map(p => p.id);
+  setCart([...cart.filter(c => !old.includes(c.id) && c.id !== id), { id, n: 1 }]); say(tr('Swapped in your cart.')); render({ keep: true });
+}
+/** What the visitor pays for a part: the one in the cart, else the cheapest one in the data. */
+function rigPart(part) {
+  const name = rig[part], mine = rigCart.find(p => p.cat === part && inCart(p.id) && partName(part, p.specs) === name && p.price && p.stock !== 0), offer = rigPrices[part][name];
+  return mine ? { name, price: mine.price, card: mine, stock: mine.stock, mine: true, offer } : offer ? { name, price: offer.price, card: offer.card, used: offer.used, stock: offer.stock, offer } : { name, price: null };
+}
+function rigSelect(part, label) {
+  const option = n => { const o = rigPrices[part][n], gen = intelGen(n); return `<option value="${n}" ${rig[part] === n ? 'selected' : ''}>${n}${gen ? ` (${tr('Gen {n}', { n: gen })})` : ''}${o ? ` - ${cash(o.price)}${o.used ? ` (${tr('used')})` : ''}${o.stock === 0 ? ` (${tr('sold out')})` : ''}` : ` - ${tr('not in our shops')}`}</option>`; };
+  return `<label>${label}<select data-rig="${part}"><option value="">${tr('Choose one')}</option>${LISTS[part].map(([title, names]) => `<optgroup label="${title}">${names.map(option).join('')}</optgroup>`).join('')}</select></label>`;
+}
+const RIG_CHOICES = { screen: Object.keys(SCREENS), quality: QUALITY, upscale: Object.keys(UPSCALE) };
+/** A choice as the visitor reads it. */
+const rigWord = v => ({ Low: tr('Low'), Medium: tr('Medium'), High: tr('High'), Ultra: tr('Ultra'), Off: tr('Off'), Quality: tr('Quality mode'), Balanced: tr('Balanced mode'), Performance: tr('Performance mode') })[v] || `<bdi dir="ltr">${v}</bdi>`;
+const rigChoice = (key, label) => `<label>${label}<select data-rig="${key}">${RIG_CHOICES[key].map(v => `<option value="${v}" ${rig[key] === v ? 'selected' : ''}>${rigWord(v).replace(/<[^>]+>/g, '')}</option>`).join('')}</select></label>`;
+const percent = n => `<bdi dir="ltr">${n > 0 ? '+' : ''}${n}%</bdi>`;
+/** One way to change the rig. `extra` is what the other parts cost. */
+function rigOption(o, title, why, total) {
+  const gain = Math.round((o.gain - 1) * 100), next = total == null || o.change == null ? null : total + o.change, now = check(rig.cpu, rig.gpu, rig).games;
+  return `<article><h3>${title}</h3><p class="swap"><bdi>${rig[o.part]}</bdi> <span aria-hidden="true">${lang() === 'ar' ? '&larr;' : '&rarr;'}</span><span class="sr">${tr('to')}</span> <a href="/p/${o.id}"><bdi>${o.name}</bdi></a></p><p>${why}</p>
+    <dl><div><dt>${tr('Frames')}</dt><dd>${Math.abs(gain) < 7 ? tr('About the same') : tr('About {percent}', { percent: percent(gain) })}</dd></div>
+      ${o.result.games.slice(0, 3).map((g, i) => `<div><dt><bdi>${g.name}</bdi></dt><dd><bdi dir="ltr">~${now[i].fps} &rarr; ~${g.fps} FPS</bdi></dd></div>`).join('')}
+      <div><dt>${tr('Estimated total')}</dt><dd>${next == null ? tr('{price} for this part', { price: cash(o.price) }) : `${cash(next)} <span class="meta">(<bdi dir="ltr">${o.change > 0 ? '+' : ''}${jod(Math.round(o.change * 100) / 100)}</bdi>)</span>`}</dd></div></dl>
+    ${o.newBoard ? `<p class="out">${tr('This processor needs a new {socket} motherboard, and maybe new memory. They are not in the total.', { socket: CPUS[o.name].socket })}</p>` : ''}
+    ${o.lessMemory ? `<p class="out">${tr('It has less video memory: {a}GB instead of {b}GB.', { a: GPUS[o.name].vram, b: GPUS[rig.gpu].vram })}</p>` : ''}
+    <p class="meta">${o.result.limit ? tr('There is still a bottleneck after this, but a smaller one.') : tr('This is about the least bottleneck you can get.')}</p>
+    <div class="two"><button class="btn go" type="button" data-try="${o.part}" data-name="${o.name}">${tr('Try this rig')}</button>${rigFromCart(o.part) === rig[o.part] ? `<button class="btn" type="button" data-swap="${o.part}" data-id="${o.id}">${tr('Swap it in my cart')}</button>` : `<button class="btn" type="button" data-cart="${o.id}" aria-pressed="${!!inCart(o.id)}">${inCart(o.id) ? tr('In cart') : tr('Add to cart')}</button>`}</div></article>`;
+}
+/** Does the rest of the cart fit the chosen processor and power needs? */
+function rigFits(cpu, watts) {
+  const inside = cat => rigCart.filter(p => p.cat === cat && inCart(p.id)), out = [], bad = t => out.push(`<li class="out">${t}</li>`), good = t => out.push(`<li class="in-stock">${t}</li>`);
+  for (const b of inside('motherboard')) if (b.specs.socket) b.specs.socket === cpu.socket ? good(tr('The motherboard in your cart fits this processor ({socket}).', { socket: cpu.socket })) : bad(tr('The motherboard in your cart is {board}, but this processor needs {socket}.', { board: esc(b.specs.socket), socket: cpu.socket }));
+  const kinds = [...new Set(inside('motherboard').map(b => b.specs.memory).filter(Boolean))], needs = kinds.length === 1 ? kinds : cpu.ram;
+  for (const m of inside('ram')) if (m.specs.memory) needs.includes(m.specs.memory) ? good(tr('The memory in your cart is the right type ({type}).', { type: esc(m.specs.memory) })) : bad(tr('The memory in your cart is {type}, but this rig needs {needs}.', { type: esc(m.specs.memory), needs: esc(needs.join(' / ')) }));
+  for (const p of inside('psu')) { const w = parseInt(p.specs.watts); if (w) w >= watts ? good(tr('The {w}W power supply in your cart is enough.', { w })) : bad(tr('The {w}W power supply in your cart is too small. Take {need}W or more.', { w, need: watts })); }
+  return out.length ? `<ul class="fits">${out.join('')}</ul>` : '';
+}
+function rigHtml(inside = !!$('#rig[data-in-cart]')) {
+  const head = `<${inside ? 'h2 class="rig-title"' : 'h1'}>Rig AI</${inside ? 'h2' : 'h1'}><p>${tr('Choose your parts and the settings you play on. Rig AI estimates your frames, finds the bottleneck, and tells you which power supply to get.')}</p>
+    <div class="ask">${rigSelect('cpu', tr('Processor'))}${rigSelect('gpu', tr('Graphics card'))}</div><div class="ask play">${rigChoice('screen', tr('Screen'))}${rigChoice('quality', tr('Graphics settings'))}${rigChoice('upscale', tr('DLSS or FSR'))}</div>`;
+  if (!rig.cpu || !rig.gpu) return `${head}<div class="empty"><h2>${tr('Pick both parts to start')}</h2><p>${tr('Parts in your cart are chosen for you. The price beside each part is the cheapest one in our shops. If every shop is sold out, you see the last price with "sold out".')}</p></div>`;
+  const r = check(rig.cpu, rig.gpu, rig), cpu = rigPart('cpu'), gpu = rigPart('gpu'), watts = powerFor(rig.cpu, rig.gpu), screen = rigWord(rig.screen);
+  const rest = rigCart.filter(p => RIG_CATS.includes(p.cat) && inCart(p.id) && p.price && p.stock !== 0), extra = rest.reduce((s, p) => s + p.price * inCart(p.id).n, 0);
+  const total = cpu.price == null || gpu.price == null ? null : cpu.price + gpu.price + extra, { up, down } = swaps(rig.cpu, rig.gpu, rig, rigPrices, { cpu: cpu.price, gpu: gpu.price });
+  const verdict = r.limit === 'cpu' ? [tr('Bottleneck: the processor'), tr('At {screen}, about {n}% of what the graphics card can do goes unused, because the processor cannot keep up.', { screen, n: r.unused })]
+    : r.limit === 'gpu' ? [tr('Bottleneck: the graphics card'), tr('At {screen}, about {n}% of what the processor can do goes unused in games, because the graphics card is at its limit.', { screen, n: r.unused })]
+    : [tr('These two fit well together'), tr('This is about the least bottleneck you can get at {screen}. Every PC has a small one, and it changes from game to game.', { screen })];
+  const offerAt = (o, text) => `<br><a class="meta" href="/p/${o.card.id}">${tr(text, { price: cash(o.price), shop: esc(shopName(o.card.shop)) })}</a>`;
+  const cheap = ({ offer: o, mine, price, card }) => !o ? '' : `${o.stock === 0 ? (mine ? '' : `<br><span class="out">${tr('Sold out. This was the cheapest price, at {shop}.', { shop: esc(shopName(o.card.shop)) })}</span>`) : mine ? (o.card.id !== card.id && o.price < price ? offerAt(o, 'Cheapest: {price} at {shop}') : '') : `${offerAt(o, 'Cheapest: {price} at {shop}')}${o.stock === 2 ? ` <span class="meta">(${tr('Stock not stated')})</span>` : ''}`}${o.second ? offerAt(o.second, 'Cheapest used: {price} at {shop}') : ''}`;
+  const line = p => `<li><span>${p.card ? `<a href="/p/${p.card.id}"><bdi>${p.name}</bdi></a>` : `<bdi>${p.name}</bdi>`}${p.used ? ` <span class="meta">(${tr('used')})</span>` : ''}${cheap(p)}</span><strong>${p.price == null ? tr('not in our shops') : cash(p.price)}</strong></li>`;
+  const upWhy = r.limit === 'cpu' ? tr('A faster processor lets your graphics card show more of what it can do.') : tr('A faster graphics card uses more of what your processor can do.');
+  const downWhy = r.limit === 'cpu' ? tr('A cheaper graphics card gives you about the same frames with this processor, so you can save the difference.') : tr('A cheaper processor gives you about the same frames with this graphics card, so you can save the difference.');
+  return `${head}<div class="cart"><div>
+      <section class="verdict${r.limit ? ' held-back' : ''}" role="status"><h2>${verdict[0]}</h2><p>${verdict[1]}</p></section>
+      <h2>${tr('Estimated frames per second')}</h2><p class="note settings"><strong>${tr('Settings used:')}</strong> ${tr('Every FPS number here is for {screen}, graphics settings: {quality}, DLSS or FSR: {upscale}, and no frame generation. Change the choices above to match how you play.', { screen, quality: rigWord(rig.quality), upscale: rigWord(rig.upscale) })}${rig.quality === 'Low' ? ` ${tr('In Fortnite, Low means Performance Mode.')}` : ''}</p>
+      <table class="fps"><thead><tr><th>${tr('Game')}</th><th>${tr('Estimated FPS')}<br>(${rigWord(rig.quality)})</th><th>${tr('Lost to the bottleneck')}</th></tr></thead><tbody>${r.games.map(g => `<tr><th scope="row"><bdi>${g.name}</bdi>${rig.upscale !== 'Off' && !g.scaled ? `<br><span class="meta">${tr('Counted without DLSS or FSR')}</span>` : ''}</th><td><strong><bdi dir="ltr">~${g.fps}</bdi></strong> <span class="meta"><bdi dir="ltr">${g.from} - ${g.to}</bdi></span></td><td>${g.lost ? (g.by === 'cpu' ? tr('About {n} FPS, held back by the processor', { n: g.lost }) : tr('About {n} FPS, held back by the graphics card', { n: g.lost })) : `<span class="meta">${tr('Very little')}</span>`}</td></tr>`).join('')}</tbody></table>
+      ${r.limit ? `<h2>${tr('What you can do')}</h2>${up || down ? `<div class="ways">${up ? rigOption(up, tr('Upgrade'), upWhy, total) : ''}${down ? rigOption(down, tr('Downgrade and save'), downWhy, total) : ''}</div>` : `<p>${tr('No part in stock right now would clearly improve this rig. It works fine as it is.')}</p>`}` : ''}
+      <p class="note">${tr('These are estimates, not promises. Rig AI works them out from the makers\' public specs with its own formula, not from tests of your exact PC. Game updates, settings, memory and cooling can change the real numbers a lot.')}</p></div>
+    <aside aria-label="${tr('Your rig')}"><h2>${tr('Your rig')}</h2><ul class="lines">${line(cpu)}${line(gpu)}${rest.length ? `<li><span>${tr('Other parts in your cart')}</span><strong>${cash(Math.round(extra * 100) / 100)}</strong></li>` : ''}</ul>
+      ${total == null ? '' : `<div>${tr('Estimated total')}<br>${price(Math.round(total * 100) / 100, 'price big-sum')}</div>`}${rest.length ? '' : `<p class="meta">${tr('Add a motherboard, memory and other parts to your cart to count them too.')}</p>`}
+      <h2>${tr('Power supply')}</h2><p><strong class="price"><bdi dir="ltr">${watts.buy}W</bdi></strong> ${tr('or more')}</p><p class="meta">${tr('This rig can draw about {w}W at full load. The rest is room for short peaks. Choose one with an 80 Plus Bronze rating or better.', { w: watts.load })}</p>
+      ${rigFits(r.cpu, watts.buy)}<a class="btn go" href="/c/psu?s.watts=${PSU_SIZES.filter(w => w >= watts.buy).slice(0, 2).map(w => w + 'W').join('~')}&sort=low">${tr('See {w}W power supplies', { w: watts.buy })}</a></aside></div>`;
+}
+/** Another choice: only this part of the page changes, and the address keeps the rig so it can be shared. */
+function setRig(change, focus) {
+  rig = { ...rig, ...change }; if (location.pathname === '/rig') history.replaceState(history.state, '', at('/rig', '', { cpu: rig.cpu, gpu: rig.gpu, ...Object.fromEntries(Object.keys(SETUP).map(k => [k, rig[k] === SETUP[k] ? null : rig[k]])) }));
+  $('#rig').innerHTML = rigHtml(); $(focus)?.focus(); say($('.verdict h2')?.textContent || '');
+}
+
 // ---------------------------------------------------------------- navigation
 async function render({ keep = false } = {}) {
   const me = ++seq, path = location.pathname.replace(/\/+$/, '') || '/', params = new URLSearchParams(location.search), filters = $('#filters'), fs = filters?.scrollTop, opened = filters?.classList.contains('open'), inner = new Map($$('#filters details').map(d => [d.dataset.f, $('.opts', d)?.scrollTop]));
@@ -353,10 +481,10 @@ async function render({ keep = false } = {}) {
   $('#q').value = params.get('q') || ''; closeMenus(); main.setAttribute('aria-busy', 'true');
   let html;
   try {
-    html = path === '/' ? await home() : /^\/(c|g)\/[\w-]+$/.test(path) || path === '/search' ? await results(path, params) : /^\/p\/\w+$/.test(path) ? await product(path.slice(3)) : path === '/cart' || path === '/saved' ? await cartPage() : path === '/list' ? await listPage() : path === '/compare' ? await comparePage() : path === '/updates' ? updatesPage() : path === '/privacy' ? privacyPage() : path === '/terms' ? termsPage() : missing();
+    html = path === '/' ? await home() : /^\/(c|g)\/[\w-]+$/.test(path) || path === '/search' ? await results(path, params) : /^\/p\/\w+$/.test(path) ? await product(path.slice(3)) : path === '/cart' || path === '/saved' ? await cartPage() : path === '/list' ? await listPage() : path === '/compare' ? await comparePage() : path === '/rig' ? await rigPage(params) : path === '/updates' ? updatesPage() : path === '/privacy' ? privacyPage() : path === '/terms' ? termsPage() : missing();
   } catch (e) { html = e.status === 404 ? missing() : `<div class="wrap page" data-lost><div class="empty"><h2>${tr('Could not load this page')}</h2><p>${tr('The prices did not load. Check your internet connection, then try again.')}</p><button class="btn go" data-retry>${tr('Try again')}</button></div></div>`; }
   if (me !== seq) return;
-  if (!html.includes(' data-lost>') && !path.startsWith('/p/')) html += `<div class="wrap">${adSlot('native')}</div>`; // product pages have it higher up, error pages have no ads
+  if (!html.includes(' data-lost>')) html = `${path === '/' ? '' : `<div class="wrap">${adSlot()}</div>`}${html}<div class="wrap">${adSlot('box')}${path.startsWith('/p/') ? '' : adSlot('native')}</div>`; // a banner above and below every page. The home page has its first one under the welcome, error pages have no ads
   main.innerHTML = html; main.removeAttribute('aria-busy'); goalClock();
   if (keep) { const f = $('#filters'); if (f) { if (opened) f.classList.add('open'); f.scrollTop = fs; for (const d of $$('details', f)) { const o = $('.opts', d); if (o) o.scrollTop = inner.get(d.dataset.f) || 0; } if (focus) $$('#filters input[data-k]').find(i => i.dataset.k === focus[0] && i.value === focus[1])?.focus({ preventScroll: true }); } say($('.head p')?.textContent || ''); }
   else { scrollTo(0, history.state?.y || 0); if (!first) main.focus({ preventScroll: true }); document.body.style.overflow = ''; }
@@ -378,6 +506,8 @@ document.addEventListener('click', e => {
     const had = inCart(d.cart); setCart(had ? cart.filter(c => c.id !== d.cart) : [...cart, { id: d.cart, n: Number(d.n) || 1 }]); say(had ? tr('Removed from cart.') : tr('Added to cart.'));
   }
   else if (d.less || d.more) { const id = d.less || d.more, step = d.less ? -1 : 1; setCart(cart.map(c => c.id === id ? { ...c, n: Math.min(99, Math.max(1, c.n + step)) } : c)); const again = $(`[data-${d.less ? 'less' : 'more'}="${id}"]`); (again?.disabled ? $('button:not(:disabled)', again.parentElement) : again)?.focus(); say(`${tr('Quantity')} ${inCart(id).n}`); }
+  else if (d.swap) swapPart(d.swap, d.id);
+  else if (d.try) { setRig({ [d.try]: d.name }, '#rig .ask select'); $('#rig').scrollIntoView({ block: 'start' }); }
   else if (d.file) download(d.file);
   else if ('share' in d) openShare();
   else if ('send' in d) shareBy('send');
@@ -397,7 +527,8 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const i = e.target;
-  if (i.dataset.k) filter({ [i.dataset.k]: $$('#filters input[data-k]').filter(x => x.dataset.k === i.dataset.k && x.checked).map(x => x.value).join('~') });
+  if (i.dataset.rig) setRig({ [i.dataset.rig]: i.value }, `[data-rig="${i.dataset.rig}"]`);
+  else if (i.dataset.k) filter({ [i.dataset.k]: $$('#filters input[data-k]').filter(x => x.dataset.k === i.dataset.k && x.checked).map(x => x.value).join('~') });
   else if (i.dataset.flag) filter({ [i.dataset.flag]: i.dataset.flag === 'stock' ? (i.checked ? null : '0') : i.checked ? '1' : null });
   else if (i.id === 'sort') filter({ sort: i.value === 'best' ? null : i.value });
 });
@@ -474,6 +605,7 @@ function words() {
   for (const el of $$('[data-t-label]')) el.setAttribute('aria-label', tr(el.dataset.tLabel ||= el.getAttribute('aria-label')));
   for (const el of $$('[data-t-placeholder]')) el.placeholder = tr(el.dataset.tPlaceholder ||= el.placeholder);
   $('#lang').innerHTML = langButton(''); if (meta) $('#menu').innerHTML = cats();
+  hideBubble();
   try { heart(localStorage.getItem('adHeart')); } catch { /* storage is off */ }
   root.classList.remove('wait-ar');
 }

@@ -1,0 +1,830 @@
+{
+ "decaf": {
+  "nick": "Decaf",
+  "nickAr": "ديكاف",
+  "use": "Browsing and study PC",
+  "hero": [
+   "Core i3-13100",
+   "16GB memory"
+  ],
+  "date": "27 Dec 2026",
+  "total": 413.95,
+  "scene": {
+   "case": "db330m",
+   "board": "h610",
+   "cooler": "ag400",
+   "ram": "value",
+   "gpu": null,
+   "psu": "lux",
+   "wifi": "card",
+   "ssd": "500GB",
+   "cpu": [
+    "lga1700",
+    "intel",
+    "CORE i3",
+    "13100",
+    "4 cores  LGA1700"
+   ],
+   "light": [
+    "#ffb878"
+   ],
+   "drink": "decaf"
+  },
+  "parts": [
+   {
+    "key": "board",
+    "kind": "Motherboard",
+    "name": "ASUS Prime H610M-K D4",
+    "price": 69
+   },
+   {
+    "key": "cpu",
+    "kind": "Processor",
+    "name": "Core i3-13100",
+    "price": 89
+   },
+   {
+    "key": "ram",
+    "kind": "Memory",
+    "name": "Kingston 16GB DDR4",
+    "price": 65
+   },
+   {
+    "key": "ssd",
+    "kind": "Storage",
+    "name": "Kingston NV3 500GB",
+    "price": 79
+   },
+   {
+    "key": "cooler",
+    "kind": "CPU cooler",
+    "name": "DeepCool AG400 LED",
+    "price": 19
+   },
+   {
+    "key": "case",
+    "kind": "Case",
+    "name": "darkFlash DB330M",
+    "price": 34.95
+   },
+   {
+    "key": "psu",
+    "kind": "Power supply",
+    "name": "AeroCool LUX 550W",
+    "price": 39
+   },
+   {
+    "key": "wifi",
+    "kind": "Wi-Fi",
+    "name": "TP-Link Archer TX20E",
+    "price": 19
+   }
+  ]
+ },
+ "americano": {
+  "nick": "Americano",
+  "nickAr": "أمريكانو",
+  "use": "Home and office PC",
+  "hero": [
+   "Ryzen 7 5700G",
+   "8 cores"
+  ],
+  "date": "27 Dec 2026",
+  "total": 527.95,
+  "scene": {
+   "case": "db330m",
+   "board": "b550",
+   "cooler": "ag400",
+   "ram": "flarex",
+   "gpu": null,
+   "psu": "lux",
+   "wifi": "card",
+   "ssd": "1TB",
+   "cpu": [
+    "am4",
+    "AMD",
+    "RYZEN 7",
+    "5700G",
+    "8 cores  16 threads  AM4"
+   ],
+   "light": [
+    "#bcd6ff"
+   ],
+   "drink": "americano"
+  },
+  "parts": [
+   {
+    "key": "board",
+    "kind": "Motherboard",
+    "name": "MSI B550M-A PRO",
+    "price": 99
+   },
+   {
+    "key": "cpu",
+    "kind": "Processor",
+    "name": "Ryzen 7 5700G",
+    "price": 140
+   },
+   {
+    "key": "ram",
+    "kind": "Memory",
+    "name": "G.SKILL Flare X 16GB",
+    "price": 65
+   },
+   {
+    "key": "ssd",
+    "kind": "Storage",
+    "name": "Kingston NV3 1TB",
+    "price": 112
+   },
+   {
+    "key": "cooler",
+    "kind": "CPU cooler",
+    "name": "DeepCool AG400 LED",
+    "price": 19
+   },
+   {
+    "key": "case",
+    "kind": "Case",
+    "name": "darkFlash DB330M",
+    "price": 34.95
+   },
+   {
+    "key": "psu",
+    "kind": "Power supply",
+    "name": "AeroCool LUX 550W",
+    "price": 39
+   },
+   {
+    "key": "wifi",
+    "kind": "Wi-Fi",
+    "name": "TP-Link Archer TX20E",
+    "price": 19
+   }
+  ]
+ },
+ "espresso": {
+  "nick": "Espresso",
+  "nickAr": "إسبريسو",
+  "use": "1080p gaming PC",
+  "hero": [
+   "Ryzen 5 5600",
+   "RTX 5060"
+  ],
+  "date": "27 Dec 2026",
+  "total": 907.95,
+  "scene": {
+   "case": "db330m",
+   "board": "b550",
+   "cooler": "ag400",
+   "ram": "flarex",
+   "gpu": "dual",
+   "psu": "ge650",
+   "wifi": "usb",
+   "ssd": "1TB",
+   "cpu": [
+    "am4",
+    "AMD",
+    "RYZEN 5",
+    "5600",
+    "6 cores  12 threads  AM4"
+   ],
+   "light": [
+    "#ff6a10"
+   ],
+   "drink": "espresso"
+  },
+  "parts": [
+   {
+    "key": "board",
+    "kind": "Motherboard",
+    "name": "MSI B550M-A PRO",
+    "price": 99
+   },
+   {
+    "key": "cpu",
+    "kind": "Processor",
+    "name": "Ryzen 5 5600",
+    "price": 109
+   },
+   {
+    "key": "ram",
+    "kind": "Memory",
+    "name": "G.SKILL Flare X 16GB",
+    "price": 65
+   },
+   {
+    "key": "ssd",
+    "kind": "Storage",
+    "name": "Kingston NV3 1TB",
+    "price": 112
+   },
+   {
+    "key": "cooler",
+    "kind": "CPU cooler",
+    "name": "DeepCool AG400 LED",
+    "price": 19
+   },
+   {
+    "key": "case",
+    "kind": "Case",
+    "name": "darkFlash DB330M",
+    "price": 34.95
+   },
+   {
+    "key": "psu",
+    "kind": "Power supply",
+    "name": "GameMax GE-650",
+    "price": 42
+   },
+   {
+    "key": "gpu",
+    "kind": "Graphics card",
+    "name": "ASUS Dual RTX 5060",
+    "price": 409
+   },
+   {
+    "key": "wifi",
+    "kind": "Wi-Fi",
+    "name": "TP-Link Archer T3U Plus",
+    "price": 18
+   }
+  ]
+ },
+ "ristretto": {
+  "nick": "Ristretto",
+  "nickAr": "ريستريتو",
+  "use": "High FPS esports PC",
+  "hero": [
+   "Ryzen 7 7800X3D",
+   "RTX 5060 Ti"
+  ],
+  "date": "27 Dec 2026",
+  "total": 1582,
+  "scene": {
+   "case": "cc560",
+   "board": "b850mp",
+   "cooler": "ak400",
+   "ram": "ripjaws",
+   "gpu": "dual",
+   "psu": "ge750",
+   "wifi": null,
+   "ssd": "1TB",
+   "cpu": [
+    "am5",
+    "AMD",
+    "RYZEN 7",
+    "7800X3D",
+    "8 cores  96MB cache  AM5"
+   ],
+   "light": [
+    "#19d8cf"
+   ],
+   "drink": "ristretto"
+  },
+  "parts": [
+   {
+    "key": "board",
+    "kind": "Motherboard",
+    "name": "MSI PRO B850M-P WIFI",
+    "price": 139
+   },
+   {
+    "key": "cpu",
+    "kind": "Processor",
+    "name": "Ryzen 7 7800X3D",
+    "price": 270
+   },
+   {
+    "key": "ram",
+    "kind": "Memory",
+    "name": "G.SKILL Ripjaws S5 32GB",
+    "price": 399
+   },
+   {
+    "key": "ssd",
+    "kind": "Storage",
+    "name": "Kingston NV3 1TB",
+    "price": 112
+   },
+   {
+    "key": "cooler",
+    "kind": "CPU cooler",
+    "name": "DeepCool AK400 Digital SE",
+    "price": 39
+   },
+   {
+    "key": "case",
+    "kind": "Case",
+    "name": "DeepCool CC560",
+    "price": 39
+   },
+   {
+    "key": "psu",
+    "kind": "Power supply",
+    "name": "GameMax GE-750",
+    "price": 49
+   },
+   {
+    "key": "gpu",
+    "kind": "Graphics card",
+    "name": "ASUS Dual RTX 5060 Ti",
+    "price": 535
+   }
+  ]
+ },
+ "cappuccino": {
+  "nick": "Cappuccino",
+  "nickAr": "كابتشينو",
+  "use": "1440p gaming PC",
+  "hero": [
+   "Ryzen 5 9600X",
+   "RTX 5070"
+  ],
+  "date": "27 Dec 2026",
+  "total": 1747,
+  "scene": {
+   "case": "td500",
+   "board": "b850mp",
+   "cooler": "ak400",
+   "ram": "ripjaws",
+   "gpu": "dualw",
+   "psu": "ge750",
+   "wifi": null,
+   "ssd": "1TB",
+   "cpu": [
+    "am5",
+    "AMD",
+    "RYZEN 5",
+    "9600X",
+    "6 cores  5.4 GHz  AM5"
+   ],
+   "light": [
+    "#ff9238"
+   ],
+   "drink": "cappuccino"
+  },
+  "parts": [
+   {
+    "key": "board",
+    "kind": "Motherboard",
+    "name": "MSI PRO B850M-P WIFI",
+    "price": 139
+   },
+   {
+    "key": "cpu",
+    "kind": "Processor",
+    "name": "Ryzen 5 9600X",
+    "price": 169
+   },
+   {
+    "key": "ram",
+    "kind": "Memory",
+    "name": "G.SKILL Ripjaws S5 32GB",
+    "price": 399
+   },
+   {
+    "key": "ssd",
+    "kind": "Storage",
+    "name": "Kingston NV3 1TB",
+    "price": 112
+   },
+   {
+    "key": "cooler",
+    "kind": "CPU cooler",
+    "name": "DeepCool AK400 Digital SE",
+    "price": 39
+   },
+   {
+    "key": "case",
+    "kind": "Case",
+    "name": "Cooler Master TD500 Mesh",
+    "price": 65
+   },
+   {
+    "key": "psu",
+    "kind": "Power supply",
+    "name": "GameMax GE-750",
+    "price": 49
+   },
+   {
+    "key": "gpu",
+    "kind": "Graphics card",
+    "name": "ASUS Dual RTX 5070",
+    "price": 775
+   }
+  ]
+ },
+ "doubleshot": {
+  "nick": "Double Shot",
+  "nickAr": "دبل شوت",
+  "use": "1440p high FPS PC",
+  "hero": [
+   "Ryzen 7 9800X3D",
+   "RTX 5070 Ti"
+  ],
+  "date": "27 Dec 2026",
+  "total": 2384,
+  "scene": {
+   "case": "td500",
+   "board": "tuf",
+   "cooler": "ak620",
+   "ram": "delta",
+   "gpu": "prime",
+   "psu": "mwe",
+   "wifi": null,
+   "ssd": "2TB",
+   "cpu": [
+    "am5",
+    "AMD",
+    "RYZEN 7",
+    "9800X3D",
+    "8 cores  16 threads  AM5"
+   ],
+   "light": [
+    "#ff2a10"
+   ],
+   "drink": "doubleshot"
+  },
+  "parts": [
+   {
+    "key": "board",
+    "kind": "Motherboard",
+    "name": "ASUS TUF B650E-E WIFI",
+    "price": 169
+   },
+   {
+    "key": "cpu",
+    "kind": "Processor",
+    "name": "Ryzen 7 9800X3D",
+    "price": 355
+   },
+   {
+    "key": "ram",
+    "kind": "Memory",
+    "name": "T-Force Delta RGB 32GB",
+    "price": 419
+   },
+   {
+    "key": "ssd",
+    "kind": "Storage",
+    "name": "Kingston NV3 2TB",
+    "price": 229
+   },
+   {
+    "key": "cooler",
+    "kind": "CPU cooler",
+    "name": "DeepCool AK620",
+    "price": 59
+   },
+   {
+    "key": "case",
+    "kind": "Case",
+    "name": "Cooler Master TD500 Mesh",
+    "price": 65
+   },
+   {
+    "key": "psu",
+    "kind": "Power supply",
+    "name": "Cooler Master MWE Gold V3",
+    "price": 89
+   },
+   {
+    "key": "gpu",
+    "kind": "Graphics card",
+    "name": "ASUS Prime RTX 5070 Ti",
+    "price": 999
+   }
+  ]
+ },
+ "affogato": {
+  "nick": "Affogato",
+  "nickAr": "أفوغاتو",
+  "use": "Gaming and streaming PC",
+  "hero": [
+   "Ryzen 9 9900X",
+   "RTX 5070"
+  ],
+  "date": "27 Dec 2026",
+  "total": 2168,
+  "scene": {
+   "case": "td500",
+   "board": "b850s",
+   "cooler": "ak620",
+   "ram": "delta",
+   "gpu": "prime",
+   "psu": "mwe",
+   "wifi": null,
+   "ssd": "2TB",
+   "cpu": [
+    "am5",
+    "AMD",
+    "RYZEN 9",
+    "9900X",
+    "12 cores  5.6 GHz  AM5"
+   ],
+   "light": [
+    "#9a4dff"
+   ],
+   "drink": "affogato"
+  },
+  "parts": [
+   {
+    "key": "board",
+    "kind": "Motherboard",
+    "name": "MSI PRO B850-S WIFI6E",
+    "price": 159
+   },
+   {
+    "key": "cpu",
+    "kind": "Processor",
+    "name": "Ryzen 9 9900X",
+    "price": 349
+   },
+   {
+    "key": "ram",
+    "kind": "Memory",
+    "name": "T-Force Delta RGB 32GB",
+    "price": 419
+   },
+   {
+    "key": "ssd",
+    "kind": "Storage",
+    "name": "Kingston NV3 2TB",
+    "price": 229
+   },
+   {
+    "key": "cooler",
+    "kind": "CPU cooler",
+    "name": "DeepCool AK620",
+    "price": 59
+   },
+   {
+    "key": "case",
+    "kind": "Case",
+    "name": "Cooler Master TD500 Mesh",
+    "price": 65
+   },
+   {
+    "key": "psu",
+    "kind": "Power supply",
+    "name": "Cooler Master MWE Gold V3",
+    "price": 89
+   },
+   {
+    "key": "gpu",
+    "kind": "Graphics card",
+    "name": "ASUS Prime RTX 5070",
+    "price": 799
+   }
+  ]
+ },
+ "latteart": {
+  "nick": "Latte Art",
+  "nickAr": "لاتيه آرت",
+  "use": "Video editing PC",
+  "hero": [
+   "Core Ultra 7 265K",
+   "RTX 5070 Ti"
+  ],
+  "date": "27 Dec 2026",
+  "total": 2734,
+  "scene": {
+   "case": "td500",
+   "board": "ds3h",
+   "cooler": "ak620",
+   "ram": "vengeance",
+   "gpu": "prime",
+   "psu": "mwe",
+   "wifi": null,
+   "ssd": "2TB",
+   "cpu": [
+    "lga1851",
+    "intel",
+    "ULTRA 7",
+    "265K",
+    "20 cores  LGA1851"
+   ],
+   "light": [
+    "#ff3d7f",
+    "#ffa62b",
+    "#18c9b5"
+   ],
+   "drink": "latteart"
+  },
+  "parts": [
+   {
+    "key": "board",
+    "kind": "Motherboard",
+    "name": "GIGABYTE B860 DS3H WIFI6E",
+    "price": 135
+   },
+   {
+    "key": "cpu",
+    "kind": "Processor",
+    "name": "Core Ultra 7 265K",
+    "price": 309
+   },
+   {
+    "key": "ram",
+    "kind": "Memory",
+    "name": "Corsair Vengeance RGB 64GB",
+    "price": 849
+   },
+   {
+    "key": "ssd",
+    "kind": "Storage",
+    "name": "Kingston NV3 2TB",
+    "price": 229
+   },
+   {
+    "key": "cooler",
+    "kind": "CPU cooler",
+    "name": "DeepCool AK620",
+    "price": 59
+   },
+   {
+    "key": "case",
+    "kind": "Case",
+    "name": "Cooler Master TD500 Mesh",
+    "price": 65
+   },
+   {
+    "key": "psu",
+    "kind": "Power supply",
+    "name": "Cooler Master MWE Gold V3",
+    "price": 89
+   },
+   {
+    "key": "gpu",
+    "kind": "Graphics card",
+    "name": "ASUS Prime RTX 5070 Ti",
+    "price": 999
+   }
+  ]
+ },
+ "coldbrew": {
+  "nick": "Cold Brew",
+  "nickAr": "كولد برو",
+  "use": "Local AI starter PC",
+  "hero": [
+   "RTX 5060 Ti",
+   "16GB for local AI"
+  ],
+  "date": "27 Dec 2026",
+  "total": 1748,
+  "scene": {
+   "case": "td500",
+   "board": "tuf",
+   "cooler": "ak400",
+   "ram": "delta",
+   "gpu": "prime",
+   "psu": "ge750",
+   "wifi": null,
+   "ssd": "2TB",
+   "cpu": [
+    "am5",
+    "AMD",
+    "RYZEN 7",
+    "9700X",
+    "8 cores  5.5 GHz  AM5"
+   ],
+   "light": [
+    "#2f9bff"
+   ],
+   "drink": "coldbrew"
+  },
+  "parts": [
+   {
+    "key": "board",
+    "kind": "Motherboard",
+    "name": "ASUS TUF B650E-E WIFI",
+    "price": 169
+   },
+   {
+    "key": "cpu",
+    "kind": "Processor",
+    "name": "Ryzen 7 9700X",
+    "price": 229
+   },
+   {
+    "key": "ram",
+    "kind": "Memory",
+    "name": "T-Force Delta RGB 32GB",
+    "price": 419
+   },
+   {
+    "key": "ssd",
+    "kind": "Storage",
+    "name": "Kingston NV3 2TB",
+    "price": 229
+   },
+   {
+    "key": "cooler",
+    "kind": "CPU cooler",
+    "name": "DeepCool AK400 Digital SE",
+    "price": 39
+   },
+   {
+    "key": "case",
+    "kind": "Case",
+    "name": "Cooler Master TD500 Mesh",
+    "price": 65
+   },
+   {
+    "key": "psu",
+    "kind": "Power supply",
+    "name": "GameMax GE-750",
+    "price": 49
+   },
+   {
+    "key": "gpu",
+    "kind": "Graphics card",
+    "name": "ASUS Prime RTX 5060 Ti",
+    "price": 549
+   }
+  ]
+ },
+ "qahwasada": {
+  "nick": "Qahwa Sada",
+  "nickAr": "قهوة سادة",
+  "use": "AI and 4K editing workstation",
+  "hero": [
+   "Ryzen 9 9950X",
+   "RTX 5080"
+  ],
+  "date": "27 Dec 2026",
+  "total": 4336,
+  "scene": {
+   "case": "p500c",
+   "board": "x870p",
+   "cooler": "le720",
+   "ram": "vengeance",
+   "gpu": "prime",
+   "psu": "sp1000",
+   "wifi": null,
+   "ssd": "4TB",
+   "cpu": [
+    "am5",
+    "AMD",
+    "RYZEN 9",
+    "9950X",
+    "16 cores  32 threads  AM5"
+   ],
+   "light": [
+    "#ffa114"
+   ],
+   "drink": "qahwasada"
+  },
+  "parts": [
+   {
+    "key": "board",
+    "kind": "Motherboard",
+    "name": "ASUS Prime X870-P WIFI",
+    "price": 239
+   },
+   {
+    "key": "cpu",
+    "kind": "Processor",
+    "name": "Ryzen 9 9950X",
+    "price": 449
+   },
+   {
+    "key": "ram",
+    "kind": "Memory",
+    "name": "Corsair Vengeance RGB 96GB",
+    "price": 1399
+   },
+   {
+    "key": "ssd",
+    "kind": "Storage",
+    "name": "Kingston NV3 4TB",
+    "price": 425
+   },
+   {
+    "key": "case",
+    "kind": "Case",
+    "name": "Aerocool P500C ARGB",
+    "price": 65
+   },
+   {
+    "key": "cooler",
+    "kind": "CPU cooler",
+    "name": "DeepCool LE720 360mm",
+    "price": 69
+   },
+   {
+    "key": "psu",
+    "kind": "Power supply",
+    "name": "Thermalright SP1000",
+    "price": 110
+   },
+   {
+    "key": "gpu",
+    "kind": "Graphics card",
+    "name": "ASUS Prime RTX 5080",
+    "price": 1580
+   }
+  ]
+ }
+}

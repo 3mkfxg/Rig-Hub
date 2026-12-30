@@ -39,4 +39,11 @@ export const naturalSort = (a, b) => { const x = firstNumber(a), y = firstNumber
 export const bins = sorted => { const hi = sorted[Math.floor(sorted.length * 0.97)], lo = sorted[0], n = 24, out = Array(n).fill(0); if (hi <= lo) return []; for (const p of sorted) out[Math.min(n - 1, Math.floor((p - lo) / (hi - lo) * n))]++; return out; };
 
 /** Filters that list the most common choice first. The others (sizes, speeds...) go from small to big. */
-export const BY_COUNT = new Set('cpu gpu type origin fits cpuModel chip panel condition system platform chipset kind maker use board wlan igpu fits4 tower works os tvos keys material plug genre region finish tint milk burr blend process flavour ends switches lensFor place speaks feed shape drive psuSize out gen desk rise family'.split(' '));
+export const BY_COUNT = new Set('cpu gpu type origin fits cpuModel chip panel condition system platform chipset kind maker use board wlan igpu fits4 tower works os tvos keys material plug genre region finish tint milk burr blend process flavour ends switches lensFor place speaks feed shape drive psuSize out gen desk rise family forCpu series soc face forPrinter partFor plugType upsType shield edition term roll58'.split(' '));
+
+/** Filters that also work on lists with several categories, like "All items" or a search. */
+export const COMMON = ['finish', 'connection', 'light', 'hasWifi', 'hasBluetooth'];
+/** The filter for how much a shop took off its own price. `off` is in thousandths. */
+export const discount = off => off <= 0 ? null : off < 100 ? 'Under 10% off' : off < 250 ? '10 to 24% off' : off < 500 ? '25 to 49% off' : '50% off or more';
+/** The category that a list is mostly about, so a search for "motherboard" shows the motherboard filters too. */
+export const mainCat = counts => { const all = Object.entries(counts), [c, n] = all.sort((a, b) => b[1] - a[1])[0] || []; return n >= 0.6 * all.reduce((s, x) => s + x[1], 0) ? c : null; };

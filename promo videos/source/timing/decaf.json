@@ -1,0 +1,27 @@
+{
+ "T": {
+  "board": 108,
+  "cpu": 144,
+  "ram": 180,
+  "ssd": 216,
+  "cooler": 252,
+  "case": 288,
+  "psu": 324,
+  "wifi": 360,
+  "close": 396,
+  "on": 432,
+  "end": 576,
+  "last": 720
+ },
+ "LAND": {
+  "cpu": 171,
+  "ram": 207,
+  "ssd": 243,
+  "cooler": 279,
+  "psu": 351,
+  "wifi": 388,
+  "boardin": 318,
+  "case": 299
+ },
+ "STOP": 74
+}

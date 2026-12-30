@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { loadSites } from './sites.mjs';
 import { KEPT, SHOWN, classify, brandOf, specsOf, sanePrice } from './classify.mjs';
 import { shareBoards } from './more-specs.mjs';
+import { boardWifi } from './features.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(ROOT, 'data', 'raw');
@@ -47,7 +48,12 @@ const same = (a, b) => { if (a.size !== b.size) return false; for (const v of a)
 const PARTS = /^(?:maker-|print3d|filament|resin)/, PART_WORDS = /\b(?:black|white|grey|gray|silver|blue|red|green|pink|purple|gold|yellow|orange|expansion|shield|adapter|case|holder|cable)\b/gi;
 const partWords = x => x.partWords ??= new Set((x.title.match(PART_WORDS) || []).map(w => w.toLowerCase()));
 
+/** "B760-PLUS WIFI" and "B760-PLUS" are two boards with two prices. One shop writing Wi-Fi in the name and another not mentioning it anywhere is enough to keep them apart. */
+const namedWifi = x => x.namedWifi ??= !/^(?:No Wi-Fi)?$/.test(boardWifi(x.title, '') || '');
+export const otherWifi = (a, b) => (namedWifi(a) && !b.sp.hasWifi) || (namedWifi(b) && !a.sp.hasWifi);
+
 function conflict(a, b) {
+  if (a.cat === 'motherboard' && otherWifi(a, b)) return true;
   if (PARTS.test(a.cat) && (a.host === b.host || !same(a.nums, b.nums) || !same(partWords(a), partWords(b)))) return true;
   if (a.brand && b.brand && a.brand !== b.brand) return true;
   for (const k of SPEC_MUST_AGREE) if (a.sp[k] && b.sp[k] && a.sp[k] !== b.sp[k]) return true;

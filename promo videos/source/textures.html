@@ -1,0 +1,68 @@
+<!DOCTYPE html><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=block">
+<style>html,body{margin:0}canvas{display:block}</style><canvas id="c"></canvas>
+<script>
+const Q = new URLSearchParams(location.search), what = Q.get('t'), c = document.getElementById('c'), g = c.getContext('2d');
+let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+const size = (w, h) => { c.width = w; c.height = h; };
+const text = (t, x, y, px, col, weight = 700, align = 'left', stretch = '100%') => { g.font = `${weight} ${px}px Archivo`; g.fontStretch = stretch === '125%' ? 'expanded' : 'normal'; g.textAlign = align; g.fillStyle = col; g.fillText(t, x, y); };
+const draw = {
+  pcb() { // 8 px per mm
+    const H = +(Q.get('h') || 244), look = Q.get('look') || ''; size(1952, H * 8); g.scale(8, 8); g.fillStyle = '#0b0c0e'; g.fillRect(0, 0, 244, H);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let i = 0; i < 520; i++) { // copper runs under the black mask
+      let x = rnd() * 244, y = rnd() * H; const n = 1 + Math.floor(rnd() * 6), horiz = rnd() < .5, a = 8 + rnd() * 40, b = (rnd() < .5 ? -1 : 1) * (3 + rnd() * 14), d = 5 + rnd() * 40;
+      g.strokeStyle = rnd() < .5 ? '#1a1c20' : '#202329'; g.lineWidth = .32;
+      for (let k = 0; k < n; k++) { const o = k * .85; g.beginPath(); if (horiz) { g.moveTo(x, y + o); g.lineTo(x + a, y + o); g.lineTo(x + a + Math.abs(b), y + b + o); g.lineTo(x + a + Math.abs(b) + d, y + b + o); } else { g.moveTo(x + o, y); g.lineTo(x + o, y + a); g.lineTo(x + b + o, y + a + Math.abs(b)); g.lineTo(x + b + o, y + a + Math.abs(b) + d); } g.stroke(); }
+    }
+    for (let i = 0; i < 900; i++) { g.fillStyle = '#2c3036'; g.beginPath(); g.arc(rnd() * 244, rnd() * H, .35, 0, 7); g.fill(); }
+    for (let i = 0; i < 520; i++) { // small parts with silver ends
+      const x = rnd() * 240, y = rnd() * (H - 4), v = rnd() < .5, l = 1.2 + rnd() * 1.2; g.save(); g.translate(x, y); if (v) g.rotate(Math.PI / 2);
+      g.fillStyle = '#9a9da1'; g.fillRect(0, 0, l + .9, .95); g.fillStyle = rnd() < .6 ? '#6b5338' : '#17181a'; g.fillRect(.45, 0, l, .95); g.restore();
+    }
+    if (look === 'stripes') { g.save(); g.lineCap = 'butt'; for (let i = 0; i < 46; i++) { const x = rnd() * 300 - 40, y = rnd() * H, l = 14 + rnd() * 46; g.strokeStyle = rnd() < .7 ? '#c9ccd0' : '#6f7479'; g.lineWidth = .8 + rnd() * 3.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l * .7, y - l); g.stroke(); } g.restore(); }
+    g.strokeStyle = '#8d9298'; g.lineWidth = .3; for (let i = 0; i < 34; i++) g.strokeRect(rnd() * 225, rnd() * (H - 14), 4 + rnd() * 13, 3 + rnd() * 6);
+    for (let i = 0; i < 70; i++) text(['C', 'R', 'U', 'PWR', 'JP', 'Q'][i % 6] + Math.floor(rnd() * 400), rnd() * 235, rnd() * (H - 4), 2.1, '#9ba0a6', 500);
+    for (const [x, y] of [[8, 8], [165, 8], [236, 8], [8, 165], [165, 165], [236, 165], ...(H > 250 ? [[8, 296], [165, 296], [236, 296]] : [[8, 236], [165, 236], [236, 236]])]) { g.fillStyle = '#b9bcc0'; g.beginPath(); g.arc(x, y, 3.6, 0, 7); g.fill(); g.fillStyle = '#1b1c1e'; g.beginPath(); g.arc(x, y, 1.9, 0, 7); g.fill(); }
+    g.fillStyle = '#0b0c0e'; if (look) g.fillRect(58, 186, 92, 19); text(Q.get('name') || 'B550M-A PRO', 62, 196, 9, '#dfe2e6', 800); text(Q.get('sub') || 'mATX  AM4  DDR4', 62, 202, 3.4, '#a6abb1', 600);
+  },
+  cpu() {
+    size(1024, 1024); const l = g.createLinearGradient(0, 0, 1024, 1024); l.addColorStop(0, '#b9b6b4'); l.addColorStop(.5, '#d2cfcc'); l.addColorStop(1, '#a9a6a5'); g.fillStyle = l; g.fillRect(0, 0, 1024, 1024);
+    const [a, b, c, d] = (Q.get('v') || 'AMD|RYZEN 5|5600|6 cores  12 threads  AM4').split('|'), fit = (s, x, y, px, col, w) => { let p = px; do { text(s, 0, -500, p, col, w, 'left', '125%'); p -= 2; } while (g.measureText(s).width > 790); text(s, x, y, p + 2, col, w, 'left', '125%'); };
+    fit(a, 120, 330, 120, '#3a3736', 800); fit(b, 116, 470, 134, '#3a3736', 800); fit(c, 120, 610, 120, '#3a3736', 700); text(d, 122, 730, 48, '#5c5855', 500);
+  },
+  ssd() {
+    size(1600, 440); g.fillStyle = '#10318c'; g.fillRect(0, 0, 1600, 440); g.fillStyle = '#e9edf5'; g.fillRect(40, 40, 760, 360); g.fillStyle = '#0c2466'; g.fillRect(840, 40, 720, 360);
+    text('Kingston', 80, 160, 110, '#17181b', 800); text('NV3 NVMe PCIe 4.0', 84, 240, 56, '#17181b', 600); for (let i = 0, x = 84; x < 720; i++) { const w = 3 + rnd() * 9; g.fillStyle = '#17181b'; g.fillRect(x, 280, w, 90); x += w + 4 + rnd() * 8; }
+    text(Q.get('v') || '1TB', 1200, 285, (Q.get('v') || '').length > 3 ? 150 : 210, '#fff', 800, 'center', '125%');
+  },
+  ram() {
+    size(2660, 640); g.clearRect(0, 0, 2660, 640); const k = Q.get('v') || 'flarex';
+    if (k === 'flarex') { text('FLARE X', 1330, 370, 330, '#17090a', 800, 'center', '125%'); text('G.SKILL   DDR4-3200   16GB (2x8GB)', 1330, 520, 90, '#2a0d0e', 700, 'center'); }
+    if (k === 'ripjaws') { text('RIPJAWS S5', 260, 330, 210, '#f1f1f1', 800, 'left', '125%'); text('G.SKILL', 1950, 520, 120, '#f1f1f1', 800); g.fillStyle = '#d4141c'; g.fillRect(260, 380, 640, 22); text('DDR5-6000   CL36', 260, 520, 90, '#a9abae', 600); }
+    if (k === 'delta') { text('T-FORCE', 1330, 330, 220, '#e8e8e8', 800, 'center', '125%'); text('DELTA RGB   DDR5-6000', 1330, 490, 100, '#a9abae', 600, 'center'); }
+    if (k === 'vengeance') { text('VENGEANCE', 1330, 340, 210, '#e6d48a', 700, 'center', '125%'); text('CORSAIR   DDR5', 1330, 510, 100, '#a9abae', 600, 'center'); }
+    if (k === 'value') { for (let i = 0; i < 8; i++) { g.fillStyle = '#141517'; g.fillRect(90 + i * 312 + (i > 3 ? 20 : 0), 130, 250, 330); g.fillStyle = '#3a3c40'; g.font = '500 34px Archivo'; g.fillText('DDR4', 120 + i * 312 + (i > 3 ? 20 : 0), 300); } g.fillStyle = '#f4f4f2'; g.fillRect(660, 110, 1060, 400); text('Kingston', 700, 260, 150, '#17181b', 800); text('16GB DDR4', 700, 400, 130, '#c3141b', 800); }
+  },
+  holes() { size(256, 256); g.clearRect(0, 0, 256, 256); g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256); g.globalCompositeOperation = 'destination-out'; for (const [x, y] of [[64, 64], [192, 64], [0, 192], [128, 192], [256, 192]]) { g.beginPath(); g.arc(x, y, 50, 0, 7); g.fill(); } },
+  screen() { size(600, 300); text('48', 210, 235, 250, '#ffffff', 700, 'center'); text('°C', 440, 235, 130, '#ffffff', 700, 'center'); },
+  shroud() { size(1300, 300); text(Q.get('v'), 650, 200, Q.get('v').length > 6 ? 138 : 170, Q.get('c') || '#d9dbde', 800, 'center', '125%'); },
+  art() { // a poured leaf: white milk with thin coffee lines, white in the texture is milk
+    size(1024, 1024); g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); g.translate(512, 0); g.filter = 'blur(4px)'; g.fillStyle = '#fff'; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(0, 930); g.bezierCurveTo(-110, 880, -400, 760, -372, 500); g.bezierCurveTo(-350, 330, -210, 250, -150, 190); g.bezierCurveTo(-110, 90, -30, 90, 0, 165); g.bezierCurveTo(30, 90, 110, 90, 150, 190); g.bezierCurveTo(210, 250, 350, 330, 372, 500); g.bezierCurveTo(400, 760, 110, 880, 0, 930); g.fill();
+    g.strokeStyle = '#000';
+    for (let k = 0; k < 7; k++) { const y = 860 - k * 78, w = [250, 345, 392, 392, 360, 300, 225][k]; for (const s of [-1, 1]) { g.lineWidth = 17 - k; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(s * w * .45, y - 20, s * w * .85, y - 75, s * w * 1.05, y - 175); g.stroke(); } }
+    g.lineWidth = 8; g.beginPath(); g.moveTo(0, 960); g.lineTo(0, 330); g.stroke();
+  },
+  gpuside() { size(2000, 240); text('GEFORCE RTX', 1000, 185, 190, '#ffffff', 700, 'center', '125%'); },
+  gpuback() { size(2000, 1000); text('DUAL', 170, 860, 230, '#8d9196', 800, 'left', '125%'); g.strokeStyle = '#5d6166'; g.lineWidth = 10; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(1150 + i * 70, 120); g.lineTo(850 + i * 70, 880); g.stroke(); } },
+  psu() {
+    size(1400, 800); g.clearRect(0, 0, 1400, 800); const k = Q.get('v') || 'ge650';
+    if (k.startsWith('ge')) { const w = k.slice(2); text(`GE-${w}`, 90, 390, 195, '#f2f2f2', 800, 'left', '125%'); text(`${w}W   ATX 3.1   80 PLUS BRONZE`, 96, 510, 64, '#c9c9c9', 600); g.fillStyle = '#6fd12f'; for (let i = 0; i < 4; i++) g.fillRect(1200 + i * 38, 90, 16, 620 - i * 90); }
+    if (k === 'lux') { g.strokeStyle = '#1e9be0'; for (const [x, w] of [[430, 60], [540, 24], [600, 90], [730, 16]]) { g.lineWidth = w; g.beginPath(); g.moveTo(x, 760); g.lineTo(x + 420, 40); g.stroke(); } text('LUX', 90, 400, 230, '#f2f2f2', 800, 'left', '125%'); text('550W', 1010, 640, 110, '#f2f2f2', 800); text('AeroCool', 94, 510, 74, '#c9c9c9', 600); }
+    if (k === 'mwe') { text('MWE GOLD V3', 80, 390, 128, '#d9b25a', 800, 'left', '125%'); text('Cooler Master   ATX 3.1   80 PLUS GOLD', 84, 500, 58, '#c9c9c9', 600); }
+    if (k === 'sp1000') { text('SP1000', 90, 390, 200, '#f2f2f2', 800, 'left', '125%'); text('Thermalright   1000W   80 PLUS PLATINUM', 94, 505, 56, '#c9c9c9', 600); g.fillStyle = '#c7ccd2'; g.fillRect(92, 180, 150, 16); }
+  }
+};
+window.ready = Promise.all([document.fonts.load('800 40px Archivo'), document.fonts.load('600 40px Archivo')]).then(() => draw[what]());
+</script>

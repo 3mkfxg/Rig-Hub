@@ -3,6 +3,7 @@
 //   id     never change it after publishing: browsers use it to remember what was seen or made small
 //   date   year-month-day. The page shows it as day/month/year
 //   needs  the pop-up waits until the price data has this filter or category. The Updates page shows the message at once
+//   link   a button. It is shown where the text says {}, and opens its address in the same tab
 // The text is HTML: write &amp; &lt; &gt; for & < >, and put <bdi> around English words in Arabic text.
 export const UPDATES = [
   {
@@ -143,6 +144,148 @@ export const UPDATES = [
         ["بحث أفضل بالعربية", "يمكنك البحث عن المنتجات الجديدة بالعربية أيضاً."]
       ],
       "bye": "شكراً لدعمك! 🤎"
+    }
+  },
+  {
+    "id": "2026-12-ads-fixed",
+    "date": "2026-12-18",
+    "link": {
+      "href": "/list#i=XLZoSkGJt.HU2qfKkaM.5vtNU9q2O-2.KKxlivzx0.DOWCUIFpJ.xLizZulsv-2.jOTfsOGvk.bBTvAsDey.OD4MhG0bD.7DLNewjzr-3.JqcdxsWyz.KEd9mgXb3.WHrnx9ZPp.YQrz2qPQf.28YIaE1Zm-4.dwBhh4vfJ.9Cp9XTkex.mxLXlejqm.JZjlXF6zy.9Q2gxvQ9f.4NPW7j9Or-2.cTKxsrvjq-2.99KL1haxm.hV38x8xSY.xN9qmcZKT-3.i8rqlbLdB.Hk7xHhiEh.UzdHFLjlY.xYhYBLVN2.zxts5XWnH.O4Nov3LWj.W959xXKED.9ToMJYTxn.Td67px8pb.6EjUGnRxZ.Q1qgWosPd.xfAtSyj0j.j6wzx5FSw.uVHaDhIa2.3XGmTXf7h.e0dhiFE3B.xvqco5r0x.ARCkIPAiD.8zRvy225D.CUYjdH4MY.jBXV8Vj3u-2.SN7vZ3tZl.meLaR3rrw-8.45Hxxj5Qa",
+      "en": "Click here to see my cart",
+      "ar": "اضغط هنا لرؤية سلتي"
+    },
+    "en": {
+      "title": "Update 3.2 message from the dev 3MK F X G",
+      "text": [
+        "This is the last update for today. You can now turn off your ad blocker, because we have fixed the ads!",
+        "I also want to share my cart with everyone:",
+        "{}",
+        "Here is everything we changed since the last update:"
+      ],
+      "changes": [
+        ["Ads fixed", "The old ad is gone and new banners took its place."],
+        ["The brown heart is back", "See the heart beside the Rig Hub name? Click it for a thank-you message. If it is broken, your ad blocker is still on."],
+        ["A small reminder", "If your ad blocker is on, a speech bubble comes out of the heart on the home page for 5 seconds, then closes by itself."],
+        ["Full descriptions", "Item descriptions are no longer cut short, and they keep their lines and bullet points. Some shops will follow after the next price refresh."],
+        ["Filters in order", "Filter choices are now sorted from small to big."],
+        ["My goal", "My cart now has a countdown to 1/1/2031. Getting everything in it is my goal for the next 4 years."]
+      ],
+      "bye": "Thank you for your support! 🤎"
+    },
+    "ar": {
+      "title": "رسالة التحديث 3.2 من المطوّر <bdi>3MK F X G</bdi>",
+      "text": [
+        "هذا آخر تحديث لليوم. يمكنك الآن إيقاف مانع الإعلانات، لأننا أصلحنا الإعلانات!",
+        "وأريد أيضاً أن أشارك سلتي مع الجميع:",
+        "{}",
+        "هذا كل ما غيّرناه منذ التحديث الأخير:"
+      ],
+      "changes": [
+        ["أصلحنا الإعلانات", "أزلنا الإعلان القديم ووضعنا مكانه إعلانات جديدة."],
+        ["عاد القلب البني", "هل ترى القلب بجانب اسم <bdi>Rig Hub</bdi>؟ اضغط عليه لتظهر لك رسالة شكر. إذا كان مكسوراً، فمانع الإعلانات ما زال يعمل لديك."],
+        ["تذكير صغير", "إذا كان مانع الإعلانات يعمل، تخرج من القلب فقاعة كلام في الصفحة الرئيسية لمدة 5 ثوانٍ ثم تختفي وحدها."],
+        ["أوصاف كاملة", "لم تعد أوصاف المنتجات مقطوعة، وبقيت أسطرها ونقاطها كما هي. بعض المتاجر ستكتمل أوصافها بعد تحديث الأسعار القادم."],
+        ["فلاتر مرتّبة", "خيارات الفلاتر أصبحت مرتّبة من الصغير إلى الكبير."],
+        ["هدفي", "في سلتي الآن عدّ تنازلي حتى 1/1/2031. الحصول على كل ما فيها هو هدفي للسنوات الأربع القادمة."]
+      ],
+      "bye": "شكراً لدعمك! 🤎"
+    }
+  },
+  {
+    "id": "2026-12-rig-ai",
+    "date": "2026-12-27",
+    "en": {
+      "title": "Update 4 message from the dev 3MK F X G",
+      "text": [
+        "Hello! Rig Hub can now check your PC parts before you buy them. Here is what is new:"
+      ],
+      "changes": [
+        ["Rig AI", "A new tab in the menu. Pick a processor and a graphics card to see the estimated FPS in 8 games, like Fortnite, Warzone, CS2 and GTA V."],
+        ["Find the bottleneck", "See which part holds your PC back, and about how many FPS you lose."],
+        ["Upgrade or save", "When there is a good swap, Rig AI shows a faster part, or a cheaper one with about the same FPS, and the new total."],
+        ["Power supply help", "It tells you how many watts your power supply should have."],
+        ["Rig AI in your cart", "Add a processor or a graphics card to your cart, and the check shows under your list."],
+        ["Your own settings", "Choose your screen, your graphics settings, and DLSS or FSR. Ultrawide screens are there too."],
+        ["Parts in order", "Graphics cards in Rig AI are listed by generation, newest first, with their VRAM. Processors are listed by family, newest first."],
+        ["Light coffee look", "If your browser is in light mode, the website now has a light coffee background."],
+        ["Please remember", "The FPS numbers are estimates, not tests of your exact PC. Your real FPS can be higher or lower."]
+      ],
+      "bye": "Thank you for using Rig Hub. Happy building! 🤎"
+    },
+    "ar": {
+      "title": "رسالة التحديث 4 من المطوّر <bdi>3MK F X G</bdi>",
+      "text": [
+        "أهلاً! يمكن الآن لموقع <bdi>Rig Hub</bdi> أن يفحص قطع جهازك قبل أن تشتريها. هذا هو الجديد:"
+      ],
+      "changes": [
+        ["<bdi>Rig AI</bdi>", "صفحة جديدة في القائمة. اختر معالجاً وكرت شاشة لترى عدد الإطارات (<bdi>FPS</bdi>) التقديري في 8 ألعاب، مثل <bdi>Fortnite</bdi> و<bdi>Warzone</bdi> و<bdi>CS2</bdi> و<bdi>GTA V</bdi>."],
+        ["اعرف عنق الزجاجة", "اعرف أي قطعة تحدّ من أداء جهازك، وكم <bdi>FPS</bdi> تخسر تقريباً."],
+        ["رقِّ جهازك أو وفّر", "عندما يوجد تبديل مناسب، يعرض لك <bdi>Rig AI</bdi> قطعة أسرع، أو قطعة أرخص بنفس عدد الإطارات تقريباً، مع المجموع الجديد."],
+        ["مساعدة في مزوّد الطاقة", "يخبرك كم واط يجب أن تكون قدرة مزوّد الطاقة."],
+        ["<bdi>Rig AI</bdi> في سلتك", "أضف معالجاً أو كرت شاشة إلى سلتك، ويظهر الفحص تحت قائمتك."],
+        ["إعداداتك أنت", "اختر شاشتك وإعدادات الرسومات و<bdi>DLSS</bdi> أو <bdi>FSR</bdi>. الشاشات العريضة جداً موجودة أيضاً."],
+        ["قطع مرتّبة", "كروت الشاشة في <bdi>Rig AI</bdi> مرتّبة حسب الجيل من الأحدث إلى الأقدم مع حجم ذاكرتها (<bdi>VRAM</bdi>). والمعالجات مرتّبة حسب الفئة من الأحدث إلى الأقدم."],
+        ["لون قهوة فاتح", "إذا كان متصفحك على الوضع الفاتح، أصبحت خلفية الموقع بلون القهوة الفاتح."],
+        ["تذكّر من فضلك", "أرقام <bdi>FPS</bdi> تقديرية وليست اختباراً لجهازك بالضبط. قد يكون الرقم الحقيقي أعلى أو أقل."]
+      ],
+      "bye": "شكراً لاستخدامك <bdi>Rig Hub</bdi>. تجميعة موفقة! 🤎"
+    }
+  },
+  {
+    "id": "2026-12-ready-carts",
+    "date": "2026-12-27",
+    "link": {
+      "href": "https://carts.righub.pages.dev/",
+      "en": "Open the carts website",
+      "ar": "افتح موقع السلات"
+    },
+    "en": {
+      "title": "Update 4.1 message from the dev 3MK F X G",
+      "text": [
+        "Hello! We made a carts website, with ready PC builds for every type of user:",
+        "{}",
+        "Pick a build, open it on Rig Hub, then press \"Add all to my cart\". You can change any part after that. Here are all of them:"
+      ],
+      "changes": [
+        ["Decaf", "For browsing and study."],
+        ["Americano", "For home and office."],
+        ["Espresso", "For 1080p gaming."],
+        ["Ristretto", "For high FPS esports."],
+        ["Cappuccino", "For 1440p gaming."],
+        ["Double Shot", "For 1440p at high FPS."],
+        ["Affogato", "For gaming and streaming."],
+        ["Latte Art", "For video editing."],
+        ["Cold Brew", "For starting with local AI."],
+        ["Qahwa Sada", "For AI and 4K editing, our strongest workstation."],
+        ["Brownie", "A combo for your desk: gaming gear."],
+        ["Croissant", "A combo for your desk: streaming gear."],
+        ["Biscotti", "A combo for your desk: productivity gear."]
+      ],
+      "bye": "Thank you for using Rig Hub. Happy building! 🤎"
+    },
+    "ar": {
+      "title": "رسالة التحديث 4.1 من المطوّر <bdi>3MK F X G</bdi>",
+      "text": [
+        "أهلاً! صنعنا موقعاً للسلات، فيه تجميعات كمبيوتر جاهزة لكل أنواع المستخدمين:",
+        "{}",
+        "اختر تجميعة وافتحها في <bdi>Rig Hub</bdi>، ثم اضغط \"أضف الكل إلى سلتي\". يمكنك تغيير أي قطعة بعد ذلك. هذه هي كلها:"
+      ],
+      "changes": [
+        ["ديكاف", "للتصفح والدراسة."],
+        ["أمريكانو", "للمنزل والمكتب."],
+        ["إسبريسو", "للألعاب بدقة <bdi>1080p</bdi>."],
+        ["ريستريتو", "للألعاب التنافسية بإطارات عالية."],
+        ["كابتشينو", "للألعاب بدقة <bdi>1440p</bdi>."],
+        ["دبل شوت", "للألعاب بدقة <bdi>1440p</bdi> وإطارات عالية."],
+        ["أفوغاتو", "للألعاب والبث المباشر."],
+        ["لاتيه آرت", "لمونتاج الفيديو."],
+        ["كولد برو", "لبداية الذكاء الاصطناعي المحلي."],
+        ["قهوة سادة", "للذكاء الاصطناعي ومونتاج <bdi>4K</bdi>، وهي أقوى محطة عمل لدينا."],
+        ["براوني", "مجموعة لمكتبك: عدة الألعاب."],
+        ["كرواسون", "مجموعة لمكتبك: عدة البث المباشر."],
+        ["بسكوتي", "مجموعة لمكتبك: عدة العمل والإنتاجية."]
+      ],
+      "bye": "شكراً لاستخدامك <bdi>Rig Hub</bdi>. تجميعة موفقة! 🤎"
     }
   }
 ];

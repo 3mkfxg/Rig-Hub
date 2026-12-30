@@ -9,9 +9,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { idFor } from './catalog.mjs';
 import { GROUPS, GROUP_OF, SPEC_NAMES } from './classify.mjs';
+import { FEATURES, FEATURE_KEYS, searchWords } from './features.mjs';
 import { dealScore } from '../lib/deals.mjs';
 import { Index, card, off } from '../lib/search.mjs';
-import { MINOR, tokens } from '../public/words.js';
+import { COMMON, MINOR, tokens } from '../public/words.js';
 import { CHUNK, ID_FILES, WORD_FILES, bucket, wordFile } from '../public/engine.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,7 +31,10 @@ export function siteFiles(catalog) {
   const brands = [''], brandNo = new Map([['', 0]]), conditions = [''], cats = [];
   const no = (names, map, v) => { if (!map.has(v)) { map.set(v, names.length); names.push(v); } return map.get(v); };
   const conditionNo = new Map([['', 0]]);
-  const t = { cats, brands, conditions, shops, b: [], p: [], m: [], s: '', i: '', h: [], off: [], deal: [], f: [], k: [] };
+  const t = { cats, brands, conditions, shops, b: [], p: [], m: [], s: '', i: '', h: [], off: [], deal: [], f: [], k: [], common: {} };
+  // The few filters that work on every list: one letter per product, 'A' when the shop does not say.
+  for (const key of COMMON) t.common[key] = { names: [''], s: '' };
+  const letter = (key, v) => { const { names } = t.common[key]; let i = names.indexOf(v || ''); if (i < 0) i = names.push(v) - 1; return String.fromCodePoint(i < 26 ? 65 + i : i < 52 ? 71 + i : 0x100 + i); };
   const words = new Map(), specs = {}, cards = [], details = [], ids = Array.from({ length: ID_FILES }, () => ({}));
   const first = Math.min(...list.map(p => p.f));
 
@@ -41,6 +45,7 @@ export function siteFiles(catalog) {
     t.s += p.s; t.i += p.i ? 1 : 0;
     const h = p.o.map(o => shopNo.get(o.h)); t.h.push(h.length === 1 ? h[0] : h);
     t.off.push(Math.round(off(p) * 1000)); t.deal.push(Math.round(dealScore(p) * 10)); t.f.push(Math.round((p.f - first) / 36e5)); t.k.push(no(conditions, conditionNo, p.sp.condition || ''));
+    for (const key of COMMON) t.common[key].s += letter(key, p.sp[key]);
 
     const { condition, ...rest } = p.sp, list = specs[p.c] ??= { keys: [], values: {}, rows: [] };
     for (const k in rest) if (!list.values[k]) { list.keys.push(k); list.values[k] = []; }
@@ -50,10 +55,12 @@ export function siteFiles(catalog) {
     const mine = new Map(), name = tokens(p.t);
     for (const w of [...name, ...tokens(p.b)]) mine.set(w, 2);
     if (name[0]) mine.set(name[0], 3);
-    for (const w of tokens(`${p.a || ''} ${Object.values(p.sp).join(' ')}`)) if (!mine.has(w)) mine.set(w, 1);
+    for (const w of tokens(`${p.a || ''} ${searchWords(p.sp)}`)) if (!mine.has(w)) mine.set(w, 1);
     for (const [w, v] of mine) { let l = words.get(w); if (!l) words.set(w, l = { last: -1, n: 0, d: [] }); l.d.push((n - l.last) * 4 + v); l.last = n; l.n++; }
 
-    cards.push(card(p)); details.push({ desc: p.d, offers: p.o });
+    // Features are kept as a short list of keys, engine.js turns them back into specs.
+    const has = Object.keys(p.sp).filter(k => FEATURES[k]?.[0] === p.sp[k]);
+    cards.push({ ...card(p), specs: Object.fromEntries(Object.entries(p.sp).filter(([k]) => !has.includes(k))), has: has.length ? has.join(' ') : undefined }); details.push({ desc: p.d, offers: p.o });
     for (const id of new Set([p.id, ...p.o.map(o => idFor(o.u))])) ids[bucket(id, ID_FILES)][id] ??= n;
   });
   list.forEach((p, n) => { ids[bucket(p.id, ID_FILES)][p.id] = n; }); // a product's own id always wins
@@ -68,7 +75,7 @@ export function siteFiles(catalog) {
   ids.forEach((m, n) => put(`i/${n}.json`, m));
   put('home.json', index.home());
   files.set('data/meta.json', {
-    version, built: catalog.built, checked: middle(catalog.shops.map(s => s.checked).filter(Boolean)), stats: catalog.stats, specs: SPEC_NAMES, shops: Object.fromEntries(catalog.shops.map(s => [s.host, s.name])),
+    version, built: catalog.built, checked: middle(catalog.shops.map(s => s.checked).filter(Boolean)), stats: catalog.stats, specs: SPEC_NAMES, features: FEATURE_KEYS, shops: Object.fromEntries(catalog.shops.map(s => [s.host, s.name])),
     groups: GROUPS.map(g => ({ id: g.id, name: g.name, cats: g.cats.filter(([c]) => index.counts[c]).map(([id, name]) => ({ id, name, n: index.counts[id], now: index.inStock[id] || 0 })) })),
   });
   return files;

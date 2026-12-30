@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { CHOICE_NAMES, FEATURES, FEATURE_KEYS, says } from '../scraper/features.mjs';
 import { GROUPS, SPEC_NAMES, classify, specsOf, brandOf, sanePrice } from '../scraper/classify.mjs';
-import { SPEC_MUST_AGREE } from '../scraper/catalog.mjs';
+import { SPEC_MUST_AGREE, otherWifi } from '../scraper/catalog.mjs';
 import { FIRST_NAMES, MORE_NAMES, shareBoards } from '../scraper/more-specs.mjs';
 import { markDeals } from '../lib/deals.mjs';
 import { num, textPrice, extractProduct, fullText, joinText, lines } from '../scraper/extract.mjs';
@@ -17,7 +18,7 @@ import { siteFiles } from '../scraper/site.mjs';
 import { Engine } from '../public/engine.js';
 import { isDue, looksRight, nextMidnight, waitFor } from '../scraper/nightly.mjs';
 import fs from 'node:fs';
-import { adsOff, branchProblem, withTestAds } from '../scraper/publish.mjs';
+import { TEST_BANNERS, adsOff, adsOn, branchProblem, withKey, withTestAds } from '../scraper/publish.mjs';
 import { ADS } from '../public/ads.js';
 
 test('chairs, desks and electronics land in the right category, and unsafe items are left out', () => {
@@ -44,7 +45,7 @@ test('items land in the right category', () => {
 
 test('specs and brands are read from titles', () => {
   const laptop = specsOf({ title: 'ASUS TUF Gaming F16 Laptop, Intel Core i7-14650HX, RTX 5060 8GB, 16GB DDR5, 1TB SSD, 16 Inch 165Hz' }, 'laptop');
-  assert.deepEqual(laptop, { cpu: 'Core i7', cpuModel: '14650HX', gpu: 'RTX 5060', ram: '16GB', storage: '1TB', size: '16"', refresh: '165Hz', gen: 'Intel 14th Gen', ramType: 'DDR5', kind: 'Gaming' });
+  assert.deepEqual(laptop, { cpu: 'Core i7', cpuModel: '14650HX', gpu: 'RTX 5060', ram: '16GB', storage: '1TB', size: '16"', refresh: '165Hz', gen: 'Intel 14th Gen', ramType: 'DDR5', kind: 'Gaming', gmem: '8GB', hasWifi: 'Wi-Fi', hasBluetooth: 'Bluetooth' });
   assert.equal(specsOf({ title: 'Kingston Fury 32GB (2x16GB) DDR5 6000MHz' }, 'ram').capacity, '32GB');
   assert.equal(brandOf({ title: 'شاحن يوجرين 65 واط' }, 'charger', 'x'), 'UGREEN');
 });
@@ -155,6 +156,16 @@ test('filter choices go from small to big', async () => {
   const { naturalSort } = await import('../public/words.js'), sorted = (...l) => assert.deepEqual([...l].reverse().sort(naturalSort), l);
   sorted('Under 100 RPM', '100 to 299 RPM', '300 to 999 RPM', '1000 RPM and up'); sorted('Up to 60W', 'Up to 150W', 'Over 150W'); sorted('512GB', '1TB', '2TB'); sorted('500 g', '1 kg');
 });
+test('the test address uses its own ad units in every spot', () => {
+  const read = name => fs.readFileSync(new URL(`../public/${name}`, import.meta.url), 'utf8'), on = adsOn(read('ads.js'));
+  assert.match(on, /^  on: true,/m);
+  for (const spot of Object.keys(ADS).filter(k => ADS[k].w)) {
+    const page = 'ad-' + spot, key = TEST_BANNERS[page], real = read(page + '.html'); assert.ok(key, page);
+    assert.ok(on.includes(`  ${spot}: { page: '/${page}'`), page);
+    assert.ok(!real.includes(key), page); assert.deepEqual([...new Set(withKey(real, key).match(/\b[0-9a-f]{32}\b/g))], [key]);
+  }
+  assert.throws(() => withKey('<p>no key</p>', 'x')); assert.throws(() => adsOn(read('ads.js'), ['ad-nowhere']));
+});
 test('the test ads go into the test copy only', () => {
   const read = name => fs.readFileSync(new URL(`../public/${name}`, import.meta.url), 'utf8');
   const real = { html: read('index.html'), headers: read('_headers'), app: read('app.js') }, copy = withTestAds(real, ['https://ads.example/1', 'https://ads.example/2']);
@@ -231,9 +242,40 @@ test('every sentence of the site has an Arabic version', () => {
 });
 test('Arabic counts and filter choices read correctly', () => {
   assert.deepEqual([1, 2, 5, 40, 100, 103].map(n => ar.noun(n, 'shop')), ['متجر واحد', 'متجرين', '5 متاجر', '40 متجراً', '100 متجر', '103 متاجر']);
-  assert.equal(ar.value('ramSlots', '4 slots'), '4 منافذ'); assert.equal(ar.value('fast', 'Up to 35W'), 'حتى 35W'); assert.equal(ar.value('roast', 'Light'), 'فاتح'); assert.equal(ar.value('gpu', 'RTX 5060 Ti'), 'RTX 5060 Ti');
+  assert.equal(ar.value('hasBluetooth', 'Bluetooth'), 'بلوتوث'); assert.equal(ar.value('days', 'Up to 7 days'), 'حتى 7 أيام'); assert.equal(ar.value('ramSlots', '4 slots'), '4 منافذ'); assert.equal(ar.value('fast', 'Up to 35W'), 'حتى 35W'); assert.equal(ar.value('roast', 'Light'), 'فاتح'); assert.equal(ar.value('gpu', 'RTX 5060 Ti'), 'RTX 5060 Ti');
 });
 test('messages are listed from old to new, in both languages', () => {
   assert.deepEqual(UPDATES.map(u => u.date), UPDATES.map(u => u.date).sort()); assert.equal(new Set(UPDATES.map(u => u.id)).size, UPDATES.length); assert.equal(NEWS, UPDATES.at(-1), 'the newest one pops up');
   for (const u of UPDATES) for (const l of ['en', 'ar']) { assert.ok(u[l].title); assert.equal(u[l].text.length, u.en.text.length); assert.equal(u[l].changes?.length, u.en.changes?.length); }
+});
+
+test('motherboards can be filtered by Wi-Fi and Bluetooth', () => {
+  const read = (title, desc = '') => { const { wlan, hasWifi, hasBluetooth } = specsOf({ title, desc }, 'motherboard'); return [wlan, !!hasWifi, !!hasBluetooth]; };
+  assert.deepEqual(read('MSI PRO B760M-A WIFI DDR5'), ['Wi-Fi', true, true], 'the Wi-Fi chip of a board has Bluetooth too');
+  assert.deepEqual(read('ASUS TUF X870-PLUS', 'Network: 2.5Gb Ethernet, Wi\u2011Fi 7, Bluetooth 5.4'), ['Wi-Fi 7', true, true]); assert.deepEqual(read('MSI B550M-A', 'A simple board, eschewing Thunderbolt, USB-C, or WiFi'), ['No Wi-Fi', false, false]);
+  assert.deepEqual(read('ASRock B760M Pro RS', 'M.2 Key E slot for an optional Wi-Fi/Bluetooth module'), [undefined, false, false], 'only a slot'); assert.deepEqual(read('GIGABYTE B760 DS3H', 'No Wi-Fi'), ['No Wi-Fi', false, false]);
+});
+test('a board with Wi-Fi is not joined with the same board without it', () => {
+  const b = (title, desc) => ({ title, sp: specsOf({ title, desc }, 'motherboard') }), plain = b('ASUS PRIME B760-PLUS DDR5'), wifi = b('ASUS PRIME B760-PLUS WIFI DDR5'), said = b('ASUS PRIME B760-PLUS', 'Wi-Fi 6 and Bluetooth');
+  assert.equal(otherWifi(plain, wifi), true); assert.equal(otherWifi(wifi, plain), true); assert.equal(otherWifi(wifi, said), false); assert.equal(otherWifi(plain, said), false); assert.equal(otherWifi(plain, plain), false);
+  assert.equal(b('ASUS PRIME B850M-K', 'Networking: WiFi 7 (optional), 2.5Gb LAN. WiFi 7 and 2.5Gb LAN are fast').sp.hasWifi, undefined);
+});
+test('a feature counts only when the item has it', () => {
+  assert.ok(says('With Bluetooth 5.3', /bluetooth/)); for (const t of ['No Bluetooth', 'Bluetooth: No', 'without Bluetooth', 'Bluetooth (optional)', 'بدون bluetooth']) assert.ok(!says(t, /bluetooth/i), t);
+  assert.ok(says('No LAN, with Bluetooth', /bluetooth/i)); const all = new Set(GROUPS.flatMap(g => g.cats.map(([c]) => c)));
+  for (const [k, [name, , cats]] of Object.entries(FEATURES)) { assert.equal(SPEC_NAMES[k], name); for (const c of cats.split(' ')) assert.ok(all.has(c), k + ' ' + c); }
+  for (const k of [...FEATURE_KEYS, ...Object.keys(CHOICE_NAMES)]) { assert.ok(SPEC_NAMES[k], k); assert.ok(!SPEC_MUST_AGREE.includes(k), k); }
+});
+test('features work as filters, also when a list has several categories', async () => {
+  const wifi = { hasWifi: 'Wi-Fi', hasBluetooth: 'Bluetooth' }, c = { built: 1, stats: {}, shops: [{ host: 'a.jo', name: 'A' }, { host: 'b.jo', name: 'B' }], products: [
+    product('m1', 'MSI B760 WIFI Motherboard', 'motherboard', 150, { sp: { socket: 'AM5', wlan: 'Wi-Fi', finish: 'White', ...wifi } }), product('m2', 'MSI B760 Motherboard', 'motherboard', 120, { sp: { socket: 'AM5', wlan: 'No Wi-Fi' } }), product('m3', 'ASUS X870 Motherboard', 'motherboard', 300, { sp: { socket: 'AM5', wlan: 'Wi-Fi 7', ...wifi, hasHdmi: 'HDMI' } }),
+    product('k1', 'White Keyboard for any motherboard', 'keyboard', 20, { sp: { finish: 'White', hasBluetooth: 'Bluetooth', pbt: 'PBT keycaps' } })] };
+  c.products[1].o[0].w = 160; // 25% off
+  const { engine } = engineFor(structuredClone(c)), full = new Index(structuredClone(c)), keys = r => r.facets.specs.map(f => f.key), run = async q => { const a = full.search(q), b = await engine.call('search', q); assert.deepEqual(b.facets.specs, a.facets.specs, JSON.stringify(q)); assert.deepEqual(b.items.map(i => i.id).sort(), a.items.map(i => i.id).sort()); return b; };
+  const boards = await run({ cat: ['motherboard'] }); assert.ok(keys(boards).includes('hasWifi'), 'a filter with one choice is shown'); assert.ok(!keys(boards).includes('socket'), 'every board has it');
+  assert.deepEqual((await run({ cat: ['motherboard'], specs: { hasWifi: ['Wi-Fi'], hasBluetooth: ['Bluetooth'] } })).items.map(i => i.id).sort(), ['m1', 'm3']);
+  assert.ok(keys(await run({ cat: ['motherboard'], specs: { hasWifi: ['Wi-Fi'] } })).includes('hasBluetooth'), 'Bluetooth stays when every board with Wi-Fi has it');
+  assert.ok(keys(await run({})).includes('hasHdmi'), 'the list is mostly motherboards'); assert.ok(!keys(await run({})).includes('pbt')); assert.ok(keys(await run({ q: 'motherboard' })).includes('wlan'));
+  assert.deepEqual((await run({ specs: { finish: ['White'] } })).items.map(i => i.id).sort(), ['k1', 'm1']); assert.deepEqual((await run({ specs: { discount: ['25 to 49% off'] } })).items.map(i => i.id), ['m2']);
+  assert.deepEqual((await run({ q: 'motherboard wifi bluetooth' })).items.map(i => i.id).sort(), ['m1', 'm3'], 'typed in the search box'); assert.equal((await engine.call('product', 'm3')).specs.hasHdmi, 'HDMI');
 });

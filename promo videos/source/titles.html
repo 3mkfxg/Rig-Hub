@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Sans+Arabic:wght@600;700&display=block">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:Archivo,'IBM Plex Sans Arabic';color:#fdf6ec}
+body>div{position:absolute}
+.clip{overflow:hidden}
+.shade{inset:0;background:linear-gradient(180deg,transparent 52%,rgb(14 8 5/.82) 84%)}
+/* opening */
+#open{left:72px;right:72px;bottom:330px}
+#nick{font-weight:800;font-stretch:125%;font-size:158px;letter-spacing:-.035em;line-height:1;white-space:nowrap;padding-bottom:.14em}
+#row{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-size:58px;font-weight:650}
+#row span:last-child{font-family:'IBM Plex Sans Arabic';font-weight:700;font-size:72px;color:#e3a66c;line-height:1.3}
+/* part names */
+.part{left:72px;right:72px;bottom:350px}
+.kind{font-size:42px;font-weight:600;color:#e3a66c}
+.name{font-weight:800;font-stretch:112%;font-size:84px;line-height:1.04;letter-spacing:-.02em;margin-top:6px;white-space:nowrap}
+.cost{font-size:66px;font-weight:700;margin-top:14px;font-variant-numeric:tabular-nums}
+/* once the case is there the cup is at the bottom right, so the names go above the case */
+.part.wide{top:214px;bottom:auto;display:grid;grid-template-columns:1fr auto;align-items:baseline}.wide .clip:nth-child(1){grid-area:1/1}.wide .clip:nth-child(2){grid-area:2/1/3/3}.wide .clip:nth-child(3){grid-area:1/2}
+.wide .kind{color:#f3cda4}.wide .cost{font-size:56px;margin:0}.wide .name{margin-top:0}
+#sum.wide{right:auto;left:72px;top:auto;bottom:300px;text-align:left}
+#sum{right:72px;top:250px;text-align:right;font-variant-numeric:tabular-nums}
+#sum small{display:block;font-size:34px;font-weight:600;color:#e0c8ae}
+#sum b{font-size:60px;font-weight:750}
+/* lights on */
+#on{left:72px;right:72px;top:250px;text-align:right}
+#on p{font-weight:800;font-stretch:118%;font-size:82px;line-height:1.05;letter-spacing:-.025em;white-space:nowrap}
+#on div:last-child p{color:#f0b277}
+/* the receipt */
+#paper{left:110px;width:860px;top:850px;height:860px;overflow:hidden}
+#slip{position:absolute;inset:0 0 auto 0;background:#fbf3e7;color:#2b1a11;padding:40px 52px 44px;clip-path:polygon(var(--teeth))}
+#slip header{display:flex;align-items:center;gap:18px;font-weight:800;font-stretch:118%;font-size:44px}
+#slip header img{width:68px}
+#slip header time{margin-left:auto;font-size:28px;font-weight:600;font-stretch:100%;color:#594232}
+#slip ul{list-style:none;margin:24px 0 0;border-top:3px dashed #c9ae8f;padding-top:16px}
+#slip li{display:flex;justify-content:space-between;font-size:33px;line-height:1.46;font-weight:550;font-variant-numeric:tabular-nums}
+#slip .tot{display:flex;justify-content:space-between;align-items:baseline;border-top:3px dashed #c9ae8f;margin-top:14px;padding-top:14px;font-weight:800;font-stretch:112%;font-size:64px;font-variant-numeric:tabular-nums}
+#slip .fine{font-size:25px;line-height:1.35;color:#594232;margin-top:8px;font-weight:500}
+#slot{left:86px;width:908px;top:838px;height:16px;border-radius:8px;background:#0d0705}
+#url{left:0;right:0;top:1716px;text-align:center;font-weight:750;font-size:62px;letter-spacing:-.01em}
+</style>
+<body>
+<div class="shade" id="shade"></div>
+<div id="open"><div class="clip"><div id="nick"></div></div><div class="clip"><div id="row"><span></span><span lang="ar" dir="rtl"></span></div></div></div>
+<div id="parts" style="inset:0"></div>
+<div id="sum"><small>Total so far</small><b></b></div>
+<div id="on"><div class="clip"><p></p></div><div class="clip"><p></p></div></div>
+<div id="slot"></div><div id="paper"><div id="slip"></div></div>
+<div id="url">carts.righub.pages.dev</div>
+<script type="module">
+const $ = s => document.querySelector(s), get = async f => new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('GET', f); x.onload = () => ok(JSON.parse(x.responseText)); x.onerror = no; x.send(); });
+const cash = n => `${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} JOD`;
+const c01 = x => Math.max(0, Math.min(1, x)), ease = (f, a, b) => 1 - (1 - c01((f - a) / (b - a))) ** 4, inn = (f, a, b) => c01((f - a) / (b - a)) ** 3;
+window.ready = (async () => {
+  const id = new URLSearchParams(location.search).get('b') || 'espresso', b = (await get('builds.json'))[id], { T, LAND } = await get(`timing/${id}.json`);
+  document.querySelectorAll('#on p').forEach((p, i) => { p.textContent = b.hero[i]; });
+  $('#nick').textContent = b.nick; $('#row span').textContent = b.use; $('#row span:last-child').textContent = b.nickAr;
+  const start = k => T[k], order = b.parts.map(p => p.key), stops = order.map((k, i) => i + 1 < order.length ? start(order[i + 1]) : T.close);
+  $('#parts').innerHTML = b.parts.map(p => `<div class="part ${T[p.key] >= T.case ? 'wide' : ''}" style="position:absolute"><div class="clip"><div class="kind">${p.kind}</div></div><div class="clip"><div class="name">${p.name}</div></div><div class="clip"><div class="cost">${cash(p.price)}</div></div></div>`).join('');
+  $('#slip').innerHTML = `<header><img src="textures/logo.png">Rig Hub<time>${b.date}</time></header><ul>${b.parts.map(p => `<li><span>${p.name}</span><span>${p.price.toFixed(2)}</span></li>`).join('')}</ul><div class="tot"><span>Total</span><span>${cash(b.total)}</span></div><p class="fine">Shop prices on ${b.date}. They can change. Delivery, screen and Windows not included.</p>`;
+  await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode()));
+  { const n = $('#nick'), w = n.scrollWidth; n.style.fontSize = `${Math.min(158, Math.floor(158 * 930 / w))}px`; const a = $('#row span'), z = $('#row span:last-child'); a.style.whiteSpace = z.style.whiteSpace = 'nowrap'; for (let p = 58; a.offsetWidth + z.offsetWidth > 900 && p > 36; p--) a.style.fontSize = `${p}px`; }
+  for (const n of document.querySelectorAll('#on p')) { n.style.display = 'inline-block'; const w = n.offsetWidth; if (w > 936) n.style.fontSize = `${Math.floor(82 * 930 / w)}px`; n.style.display = ''; }
+  for (const n of document.querySelectorAll('.name')) { const w = n.scrollWidth; if (w > 936) n.style.fontSize = `${Math.floor(84 * 930 / w)}px`; }
+  const slip = $('#slip'), H = slip.offsetHeight, teeth = []; for (let i = 0; i <= 43; i++) teeth.push(`${(100 - i / 43 * 100).toFixed(2)}% ${H - (i % 2 ? 0 : 14)}px`);
+  slip.style.setProperty('--teeth', `0 0, 100% 0, ${teeth.join(',')}`); window.slipHeight = H;
+  const els = [...document.querySelectorAll('.part')], up = (el, f, a, out, lag = 0) => { const y = 105 * (1 - ease(f, a + lag, a + lag + 11)) - 105 * inn(f, out - 6 + lag / 2, out + lag / 2); el.style.transform = `translateY(${y}%)`; };
+  // the paper comes out in nine pulls, one per line
+  window.seek = f => {
+    const vis = (el, on) => { el.style.visibility = on ? 'visible' : 'hidden'; };
+    vis($('#open'), f < T.board); up($('#nick'), f, 10, 92); up($('#row'), f, 16, 92, 2);
+    els.forEach((el, i) => { const a = start(order[i]), z = stops[i]; vis(el, f >= a && f < z); [...el.querySelectorAll('.clip>div')].forEach((d, j) => up(d, f, a, z - 1, j * 2)); });
+    const lands = order.map(k => k === 'board' ? T.board + 14 : LAND[k]); let sum = 0, pulse = 0;
+    b.parts.forEach((p, i) => { sum += p.price * ease(f, lands[i], lands[i] + 10); if (f >= lands[i]) pulse = Math.exp(-(f - lands[i]) / 4); });
+    const s = $('#sum'); s.classList.toggle('wide', f >= T.case); vis(s, f >= T.board + 6 && f < T.on); s.style.opacity = ease(f, T.board + 6, T.board + 16) * (1 - inn(f, T.on - 8, T.on - 1)); s.querySelector('b').textContent = `${(Math.round(sum * 100) / 100).toFixed(2)} JOD`; s.querySelector('b').style.color = pulse > .15 ? '#f0b277' : '';
+    const [l1, l2] = document.querySelectorAll('#on p'); vis($('#on'), f >= T.on + 8 && f < T.end); up(l1, f, T.on + 18, T.end - 6); up(l2, f, T.on + 36, T.end - 4);
+    $('#shade').style.opacity = f < T.board ? ease(f, 6, 24) * (1 - inn(f, 84, 100)) : f < T.close + 6 ? ease(f, T.board, T.board + 8) * (1 - inn(f, T.close - 6, T.close + 6)) * (f >= T.case ? .55 : 1) : 0;
+    const R = T.end + 18; let pulled = 0; for (let i = 0; i < 9; i++) pulled += ease(f, R + i * 4, R + i * 4 + 5) / 9;
+    vis($('#slot'), f >= R - 7); $('#slot').style.transform = `scaleX(${ease(f, R - 7, R + 2)})`; vis(slip, f >= R); slip.style.transform = `translateY(${(pulled - 1) * H}px)`;
+    vis($('#url'), f >= R + 40); $('#url').style.opacity = ease(f, R + 40, R + 54);
+  };
+  window.seek(1);
+})();
+</script></body></html>

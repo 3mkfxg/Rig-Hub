@@ -1,6 +1,7 @@
 data/
 dist/
 dist-preview/
+dist-carts/
 out/
 node_modules/
 .wrangler/
